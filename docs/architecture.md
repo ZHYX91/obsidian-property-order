@@ -43,7 +43,7 @@ Dependencies point inward toward the pure core:
 `src/core/frontmatter/index.ts` keeps the stable public API while responsibilities are split across:
 
 - `bounds.ts` reads physical lines through the first closing delimiter, accounting for a BOM and each LF, CRLF or CR separator independently.
-- `property-reader.ts` indexes the top-level keys and UTF-16 offsets in one immutable frontmatter snapshot. Duplicate keys have no editable entry. Keyboard choices and multi-row alignment share the index across all visible properties.
+- `property-reader.ts` indexes the top-level keys and UTF-16 offsets in one immutable frontmatter snapshot. Duplicate keys have no editable entry. Only a colon followed by a space, tab, or line ending separates a top-level block key from its value. An unseparated colon can be part of a plain scalar or key. Keyboard choices and multi-row alignment share the index across all visible properties.
 - `property-line.ts`: top-level property-head scanning, including safely decoded quoted keys and keys containing colons.
 - `flow-list.ts`: bracket-list scanning and safe item separation.
 - `block-list.ts`: bullet items, comments, blank lines, and item-style recognition.

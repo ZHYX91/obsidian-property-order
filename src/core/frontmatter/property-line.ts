@@ -40,24 +40,18 @@ function findPropertySeparator(line: string): number {
     return findQuotedKeySeparator(line, line[0]);
   }
 
-  let fallbackSeparator = -1;
-
   for (let index = 0; index < line.length; index += 1) {
     const character = line[index];
-    const nextCharacter = line[index + 1] ?? "";
-
-    if (character !== ":") {
-      continue;
-    }
-
-    if (nextCharacter.length === 0 || /[ \t]/.test(nextCharacter)) {
+    if (character === ":" && isBlockValueSeparator(line, index)) {
       return index;
     }
-
-    fallbackSeparator = fallbackSeparator === -1 ? index : fallbackSeparator;
   }
 
-  return fallbackSeparator;
+  return -1;
+}
+
+function isBlockValueSeparator(line: string, index: number): boolean {
+  return index + 1 === line.length || line[index + 1] === " " || line[index + 1] === "\t";
 }
 
 function parsePropertyKey(rawKey: string): string | null {
@@ -105,7 +99,7 @@ function findQuotedKeySeparator(line: string, quote: string): number {
       separatorIndex += 1;
     }
 
-    return line[separatorIndex] === ":" ? separatorIndex : -1;
+    return line[separatorIndex] === ":" && isBlockValueSeparator(line, separatorIndex) ? separatorIndex : -1;
   }
 
   return -1;

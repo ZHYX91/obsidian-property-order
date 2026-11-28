@@ -152,6 +152,26 @@ describe("writePropertyValueDrop", () => {
       expect(fixture.getContent()).toBe(source);
     });
 
+    it("preserves a scalar root after the mapping separator is removed during a drag", async () => {
+      const expected = "---\ntags: [alpha, beta]\n---\nBody\n";
+      const current = expected.replace("tags: ", "tags:");
+      expect(parseFrontmatterDocument(current).data).toBe("tags:[alpha, beta]");
+      const fixture = createEditorWithCurrentContent(current);
+      const requestSave = vi.fn();
+      const result = await writeTestPropertyValueDrop({
+        editor: fixture.editor,
+        expectedContent: expected,
+        sourceContext: createContext("tags", 0),
+        target: createTarget("tags", "reorder", 2),
+        writebackFormat,
+      }, { requestSave });
+
+      expect(result.status).toBe("conflict");
+      expect(fixture.transactions).toEqual([]);
+      expect(requestSave).not.toHaveBeenCalled();
+      expect(fixture.getContent()).toBe(current);
+    });
+
     it("changes only the intended property in a supported block mapping", async () => {
       const source = "---\nobject: {flow: [nested, values]}\nflow: [alpha, beta]\n---\nBody\n";
       const fixture = createEditorWithCurrentContent(source);

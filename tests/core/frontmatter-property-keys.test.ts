@@ -58,6 +58,14 @@ describe("YAML property key separation", () => {
     })).toBe(input.replace("[first, last]", "[last, first]"));
   });
 
+  it.each(["tags", "'tags'", '"tags"'])("rejects a missing block mapping separator after %s", (keyText) => {
+    const input = `---\n${keyText}:[alpha, beta]\n---\nBody\n`;
+    expect(getFrontmatterListPropertyValues(input, "tags")).toBeNull();
+    expect(reorderFrontmatterListProperty(input, {
+      propertyKey: "tags", sourceIndex: 0, targetSlot: 2, writebackFormat: "preserve",
+    })).toBeNull();
+  });
+
   it.each(["tags  ", "tags\t"])("preserves ASCII separator spacing in %j", (keyText) => {
     const input = `---\n${keyText}: [alpha, beta]\n---\nBody\n`;
     expect(readYaml(input)).toEqual({ tags: ["alpha", "beta"] });

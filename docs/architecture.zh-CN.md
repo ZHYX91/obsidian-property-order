@@ -42,7 +42,7 @@ translation_status: source
 `src/core/frontmatter/index.ts` 只暴露稳定的公开 API，职责由以下文件承担：
 
 - `bounds.ts` 按物理行读取到第一个闭合分隔线，识别 BOM，并逐行区分 LF、CRLF 和 CR。
-- `property-reader.ts` 为一份不可变的 frontmatter 快照建立顶层属性键和 UTF-16 偏移索引。重复键没有可编辑条目。键盘排序与多行对齐检查可用同一份索引读取各个可见属性。
+- `property-reader.ts` 为一份不可变的 frontmatter 快照建立顶层属性键和 UTF-16 偏移索引。重复键没有可编辑条目。在顶层块映射中，只有后接空格、制表符或行尾的冒号才能分隔键和值。其他冒号可以是普通标量或键名的一部分。键盘排序与多行对齐检查可用同一份索引读取各个可见属性。
 - `property-line.ts`：扫描顶层属性头，安全解码带引号的键，并支持键名中的冒号。
 - `flow-list.ts`：中括号列表扫描和安全分隔。
 - `block-list.ts`：无序列表项目、注释、空行和项目样式识别。
