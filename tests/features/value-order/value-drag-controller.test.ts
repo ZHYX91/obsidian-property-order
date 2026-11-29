@@ -2624,6 +2624,28 @@ describe("PropertyValueOrderController", () => {
     harness.cleanup();
   });
 
+  it("does not reload hidden editor content over a newer visible note on refresh retry", async () => {
+    installRafHarness();
+    const harness = createHarness();
+    harness.leaf.view.setViewData = vi.fn();
+    dispatchPointer(harness.pill, "pointerdown", 10);
+    dispatchPointer(document, "pointermove", 250);
+    dispatchPointer(document, "pointerup", 250);
+    await waitForDragFinish();
+    const retry = noticeElements.at(-1)?.querySelector<HTMLButtonElement>(".property-order-notice-action");
+    expect(retry).toBeTruthy();
+    const visible = harness.editor.getContent() + "\nNew reading view paragraph";
+    harness.leaf.view.getViewData = () => visible;
+    const callsBeforeRetry = vi.mocked(harness.leaf.view.setViewData).mock.calls.length;
+    retry?.click();
+    await vi.waitFor(() => expect(noticeElements.at(-1)?.textContent).toBe(
+      "Property Order: the editor returned an unexpected result. Check the note in Source mode before continuing.",
+    ));
+    expect(harness.leaf.view.setViewData).toHaveBeenCalledTimes(callsBeforeRetry);
+    expect(harness.editor.transaction).toHaveBeenCalledOnce();
+    harness.cleanup();
+  });
+
   it("lets the user retry a stale Properties refresh without another write", async () => {
     installRafHarness();
     const harness = createHarness();
@@ -3311,6 +3333,14 @@ describe("PropertyValueOrderController", () => {
       reads.mockRestore();
       harness.cleanup();
     }
+  });
+
+  it("does not start a keyboard reorder from a hidden editor with a stale note body", () => {
+    const harness = createHarness();
+    harness.leaf.view.getViewData = () => harness.editor.getContent() + "\nNew unsaved paragraph";
+    expect(harness.controller.prepareKeyboardReorder(harness.leaf.containerEl)).toBeNull();
+    expect(harness.editor.transaction).not.toHaveBeenCalled();
+    harness.cleanup();
   });
 
   it("rejects a dragged value changed in the editor before release", async () => {

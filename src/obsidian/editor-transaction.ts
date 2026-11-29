@@ -1,9 +1,12 @@
 import type { Editor, EditorChange, MarkdownView } from "obsidian";
 
+import { viewShowsContent } from "./pane-context";
+
 const HIDDEN_FRONTMATTER_COMPATIBILITY_ORIGIN = "set";
 
 export type EditorTransactionCommitResult =
   | { status: "aborted"; actualContent: string }
+  | { status: "conflict" }
   | { status: "committed"; transactionThrew: boolean }
   | { status: "diverged"; actualContent: string }
   | { status: "ignored"; transactionThrew: boolean }
@@ -34,6 +37,8 @@ export async function commitHiddenFrontmatterEditorTransaction(
     return { status: "aborted", actualContent: options.editor.getValue() };
   }
 
+  if (!viewShowsContent(options.view, options.originalContent)) return { status: "conflict" };
+
   let transactionThrew = false;
 
   try {
@@ -55,6 +60,10 @@ export async function commitHiddenFrontmatterEditorTransaction(
       return { status: "persistence-failed", actualContent };
     }
 
+    if (!viewShowsContent(options.view, actualContent, options.originalContent)) {
+      return { status: "diverged", actualContent };
+    }
+
     try {
       options.view.setViewData(options.expectedContent, false);
     } catch (error) {
@@ -63,7 +72,7 @@ export async function commitHiddenFrontmatterEditorTransaction(
 
     const reloadedContent = options.editor.getValue();
 
-    if (reloadedContent !== options.expectedContent) {
+    if (reloadedContent !== options.expectedContent || !viewShowsContent(options.view, reloadedContent)) {
       return { status: "diverged", actualContent: reloadedContent };
     }
 

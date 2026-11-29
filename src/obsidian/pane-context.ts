@@ -13,6 +13,15 @@ export interface PaneFileContext {
   view: MarkdownView;
 }
 
+export function viewShowsContent(view: MarkdownView, expected: string, alternative?: string): boolean {
+  try {
+    const visible = view.getViewData();
+    return visible === expected || (alternative !== undefined && visible === alternative);
+  } catch {
+    return false;
+  }
+}
+
 export function isCurrentFileIdentity(plugin: Plugin, file: TFile, originalPath: string): boolean {
   return file.path === originalPath && plugin.app.vault.getAbstractFileByPath(originalPath) === file;
 }

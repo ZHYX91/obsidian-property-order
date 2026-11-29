@@ -90,6 +90,8 @@ The keyboard command captures source properties, values, the file object, and ed
    Before writing, both affected fields must still have the same sequence of YAML scalar types and text to be written, including the original spelling of non-string items. A newly created or newly readable target cancels a pending move. Pointer moves also recheck the drag preferences after blur.
    Every change uses the same original editor text as its coordinate base and is committed atomically by one public `editor.transaction()` call. `editor-transaction.ts` isolates the exact origin `"set"` as an Obsidian 1.12.x compatibility detail; feature code must neither duplicate that string nor rely on a private transaction API.
 
+   The visible Markdown and the transaction editor must agree before a reorder begins. After the transaction settles, the view may still show the captured text or already show the result. A different visible version cancels the reload. Saving requires the full result in both buffers. A later Properties refresh also verifies the visible version.
+
    Ownership is checked again immediately before the transaction. After one host turn, editor text must equal the complete planned result byte-for-byte. If ownership is lost only after the exact result has already been applied, the result is classified as committed content whose persistence was not scheduled, and the user is told to save manually; it is not reported as an aborted no-op.
 
    Unchanged text is a safe write failure. Any third content state is divergence and is never followed by an automatic rollback transaction. Explicit property-level null is empty; objects, duplicate property keys, and complex structures still fail closed.

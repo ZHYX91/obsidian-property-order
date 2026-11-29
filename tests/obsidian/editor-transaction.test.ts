@@ -39,6 +39,45 @@ const twoChanges: EditorChange[] = [
 ];
 
 describe("hidden-frontmatter editor transactions", () => {
+  it.each(["before transaction", "during settlement", "after reload"] as const)(
+    "preserves different visible Markdown %s", async (stage) => {
+      const editorHarness = createEditorHarness(originalContent, "accept-set");
+      const viewHarness = createViewHarness(editorHarness.getContent);
+      const newer = originalContent + "\nNewer paragraph in this view";
+      let visible = stage === "before transaction" ? newer : originalContent;
+      viewHarness.getViewData.mockImplementation(() => visible);
+      viewHarness.setViewData.mockImplementation(() => {
+        if (stage !== "after reload") visible = "AAxyBBzzCC";
+      });
+      const pending = commitHiddenFrontmatterEditorTransaction({
+        changes: twoChanges, editor: editorHarness.editor, expectedContent: "AAxyBBzzCC",
+        originalContent, view: viewHarness.view,
+      });
+      if (stage === "during settlement") visible = newer;
+      const result = await pending;
+      expect(result.status).toBe(stage === "before transaction" ? "conflict" : "diverged");
+      expect(editorHarness.transactions).toHaveLength(stage === "before transaction" ? 0 : 1);
+      expect(viewHarness.setViewData).toHaveBeenCalledTimes(stage === "after reload" ? 1 : 0);
+      expect(visible).toBe(stage === "after reload" ? originalContent : newer);
+      expect(viewHarness.requestSave).not.toHaveBeenCalled();
+    },
+  );
+
+  it("reorders a reading view that still shows the captured document", async () => {
+    const editorHarness = createEditorHarness(originalContent, "accept-set");
+    const viewHarness = createViewHarness(editorHarness.getContent);
+    let visible = originalContent;
+    viewHarness.getViewData.mockImplementation(() => visible);
+    viewHarness.setViewData.mockImplementation((value: string) => { visible = value; });
+    const result = await commitHiddenFrontmatterEditorTransaction({
+      changes: twoChanges, editor: editorHarness.editor, expectedContent: "AAxyBBzzCC",
+      originalContent, view: viewHarness.view,
+    });
+    expect(result.status).toBe("committed");
+    expect(visible).toBe("AAxyBBzzCC");
+    expect(viewHarness.requestSave).toHaveBeenCalledOnce();
+  });
+
   it.each([
     {
       changes: [

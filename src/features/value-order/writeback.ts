@@ -146,6 +146,8 @@ export async function writePropertyValueDrop(
     view: options.view,
   });
 
+  if (commitResult.status === "conflict") return commitResult;
+
   if (commitResult.status === "committed") {
     return {
       status: "written",
