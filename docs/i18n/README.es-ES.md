@@ -36,6 +36,8 @@ Encuentra más fácilmente los nombres que usas en las sugerencias nativas de **
 2. Fija los nombres frecuentes arriba, coloca los ocasionales al final y oculta los que no necesites mediante nombres exactos o reglas con comodines.
 3. Elige Por nombre, Uso reciente o Notas que contienen esta propiedad. La **agrupación por tipo de propiedad**, opcional, agrupa las sugerencias normales por tipo de Obsidian, manteniendo los nombres fijados arriba y los destinados al final abajo.
 
+Para probar un comodín, añade `TQ_*` a los nombres ocultos y escribe `TQ_owner` en **Probar reglas de nombres de propiedades**. Verás qué regla oculta el nombre en las sugerencias. Las propiedades existentes se conservan en las notas.
+
 Sugerencias nativas antes de aplicar las reglas:
 
 ![Sugerencias nativas de nombres antes de personalizarlas](../assets/property-order-key-suggestions-before.png)
@@ -93,7 +95,7 @@ Todas las versiones de Obsidian compatibles usan las mismas cuatro pestañas:
 
 - El arrastre admite líneas de propiedades YAML ordinarias de nivel superior que Obsidian muestra como listas de texto. No se admiten documentos completos como mapas `{ ... }`, listas de objetos, listas anidadas, secuencias entre corchetes en varias líneas, arrastre de líneas en modo fuente ni movimientos entre archivos.
 - Los valores vacíos o escalares pueden participar cuando Obsidian identifica la propiedad como lista. Algunas filas con discrepancias de tipo también funcionan si cada valor se distingue claramente. Las filas ambiguas con valores mixtos se tratan con cautela y puede que solo acepten añadir al final.
-- El comando de teclado necesita un panel de propiedades visible y compatible en el panel Markdown activo. Si el archivo o los valores cambian mientras el diálogo está abierto, vuelve a abrir el comando. Si el panel de propiedades ya no coincide con el contenido de la nota, vuelve a abrir la nota antes de mover otro valor. Si los valores ya se han escrito pero el panel no se ha actualizado, usa primero el botón de actualización del aviso.
+- El comando de teclado necesita un panel de propiedades visible y compatible en el panel Markdown activo. Si el archivo o los valores cambian mientras el diálogo está abierto, vuelve a abrir el comando. Si se han guardado los valores pero el panel muestra el orden anterior, pulsa **Actualizar propiedades** en el aviso. Si el orden sigue sin actualizarse, vuelve a abrir la nota antes de mover otro valor.
 - Los valores predefinidos solo aparecen al editar valores en las propiedades. Si no hay un menú emergente de sugerencias nativas, el complemento puede mostrarlos junto al campo de entrada. Si no puede identificar de forma segura el editor o la interfaz nativa de sugerencias, la escritura normal o las sugerencias nativas siguen disponibles.
 - La reordenación comprueba el YAML antes de pedir a Obsidian que lo guarde. El contenido no compatible o conflictivo permanece intacto. Seleccionar o editar una propiedad en Obsidian puede modificar la nota; configurar solo las sugerencias no lo hace.
 
