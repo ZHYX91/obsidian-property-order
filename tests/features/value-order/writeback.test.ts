@@ -193,6 +193,29 @@ describe("writePropertyValueDrop", () => {
       expect(fixture.getContent()).toBe(current);
     });
 
+    it.each([["01", "1"], ["0x10", "16"], ["+1", "1"], ["FALSE", "false"], ["~", ""]])(
+      "preserves the different YAML property when quoted %s becomes an implicit scalar key", async (literal, resolved) => {
+        const expected = `---\n${JSON.stringify(literal)}: [alpha, beta]\n---\nBody\n`;
+        const current = expected.replace(JSON.stringify(literal), literal);
+        expect(parseFrontmatterDocument(expected).data).toEqual({ [literal]: ["alpha", "beta"] });
+        expect(parseFrontmatterDocument(current).data).toEqual({ [resolved]: ["alpha", "beta"] });
+        const fixture = createEditorWithCurrentContent(current);
+        const requestSave = vi.fn();
+        const result = await writeTestPropertyValueDrop({
+          editor: fixture.editor,
+          expectedContent: expected,
+          sourceContext: createContext(literal, 0),
+          target: createTarget(literal, "reorder", 2),
+          writebackFormat,
+        }, { requestSave });
+
+        expect(result.status).toBe("conflict");
+        expect(fixture.transactions).toEqual([]);
+        expect(requestSave).not.toHaveBeenCalled();
+        expect(fixture.getContent()).toBe(current);
+      },
+    );
+
     it("changes only the intended property in a supported block mapping", async () => {
       const source = "---\nobject: {flow: [nested, values]}\nflow: [alpha, beta]\n---\nBody\n";
       const fixture = createEditorWithCurrentContent(source);

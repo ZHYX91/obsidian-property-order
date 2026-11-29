@@ -31,7 +31,10 @@ export function indexFrontmatterProperties(body: string) {
       }
       const propertyLine = parseTopLevelPropertyLine(line);
       if (propertyLine !== null) {
-        keys.set(propertyLine.key, keys.has(propertyLine.key) ? null : { index, propertyLine });
+        // Implicit non-string keys still delimit neighboring values and can
+        // resolve to the same host property name as a quoted string key.
+        const location = propertyLine.isStringKey && !keys.has(propertyLine.key) ? { index, propertyLine } : null;
+        keys.set(propertyLine.key, location);
       }
     }
   }
