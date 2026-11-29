@@ -1,17 +1,19 @@
 import {
   parseDoubleQuotedScalar,
-  parseScalarValue,
+  parseScalar,
   trimEndYamlSeparationWhitespace,
 } from "./scalar";
+import type { FrontmatterScalar } from "./types";
 
 export interface PropertyLine {
   key: string;
+  isStringKey: boolean;
   keyText: string;
   restText: string;
 }
 
 export function parseTopLevelPropertyLine(line: string): PropertyLine | null {
-  if (line.length === 0 || /^[ \t]/.test(line)) {
+  if (line.length === 0 || /^[ \t&*!|>%]|^[-?:](?:[ \t]|$)/.test(line)) {
     return null;
   }
 
@@ -29,7 +31,8 @@ export function parseTopLevelPropertyLine(line: string): PropertyLine | null {
   }
 
   return {
-    key,
+    key: key.kind === "null" ? "" : key.value,
+    isStringKey: key.kind === "string",
     keyText,
     restText: line.slice(separatorIndex + 1),
   };
@@ -40,33 +43,27 @@ function findPropertySeparator(line: string): number {
     return findQuotedKeySeparator(line, line[0]);
   }
 
-  let fallbackSeparator = -1;
-
   for (let index = 0; index < line.length; index += 1) {
     const character = line[index];
-    const nextCharacter = line[index + 1] ?? "";
-
-    if (character !== ":") {
-      continue;
-    }
-
-    if (nextCharacter.length === 0 || /[ \t]/.test(nextCharacter)) {
+    if (character === ":" && isBlockValueSeparator(line, index)) {
       return index;
     }
-
-    fallbackSeparator = fallbackSeparator === -1 ? index : fallbackSeparator;
   }
 
-  return fallbackSeparator;
+  return -1;
 }
 
-function parsePropertyKey(rawKey: string): string | null {
+function isBlockValueSeparator(line: string, index: number): boolean {
+  return index + 1 === line.length || line[index + 1] === " " || line[index + 1] === "\t";
+}
+
+function parsePropertyKey(rawKey: string): FrontmatterScalar | null {
   if (rawKey.length === 0) {
     return null;
   }
 
   if (rawKey.startsWith("'")) {
-    return rawKey.endsWith("'") && rawKey.length >= 2 ? parseScalarValue(rawKey) : null;
+    return rawKey.endsWith("'") && rawKey.length >= 2 ? parseScalar(rawKey) : null;
   }
 
   if (rawKey.startsWith("\"")) {
@@ -74,14 +71,15 @@ function parsePropertyKey(rawKey: string): string | null {
       return null;
     }
 
-    return parseDoubleQuotedScalar(rawKey);
+    const value = parseDoubleQuotedScalar(rawKey);
+    return value === null ? null : { kind: "string", value };
   }
 
   if (/^[[\]{}]/.test(rawKey) || /(^|[ \t])#/.test(rawKey)) {
     return null;
   }
 
-  return rawKey;
+  return parseScalar(rawKey);
 }
 
 function findQuotedKeySeparator(line: string, quote: string): number {
@@ -105,7 +103,7 @@ function findQuotedKeySeparator(line: string, quote: string): number {
       separatorIndex += 1;
     }
 
-    return line[separatorIndex] === ":" ? separatorIndex : -1;
+    return line[separatorIndex] === ":" && isBlockValueSeparator(line, separatorIndex) ? separatorIndex : -1;
   }
 
   return -1;
