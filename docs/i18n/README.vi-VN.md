@@ -36,6 +36,8 @@ Giúp bạn dễ tìm các tên thường dùng trong gợi ý **Thêm thuộc t
 2. Ghim các tên thường dùng ở đầu, đặt tên ít dùng ở cuối và ẩn tên không cần thiết bằng tên chính xác hoặc quy tắc ký tự đại diện.
 3. Chọn sắp xếp theo tên, dùng gần đây hoặc số ghi chú. Tùy chọn **Nhóm gợi ý theo kiểu thuộc tính** nhóm các gợi ý thông thường theo kiểu Obsidian, đồng thời giữ tên được ghim ở đầu và tên đặt ở cuối đúng vị trí.
 
+Để thử ký tự đại diện, thêm `TQ_*` vào danh sách tên ẩn rồi nhập `TQ_owner` vào **Kiểm tra quy tắc tên thuộc tính**. Bạn sẽ thấy quy tắc nào ẩn tên này khỏi danh sách gợi ý. Các thuộc tính đã có trong ghi chú vẫn được giữ lại.
+
 Gợi ý tên thuộc tính gốc trước khi áp dụng quy tắc:
 
 ![Gợi ý tên thuộc tính gốc trước khi tùy chỉnh](../assets/property-order-key-suggestions-before.png)
@@ -93,7 +95,7 @@ Mọi phiên bản Obsidian được hỗ trợ đều sử dụng cùng bốn t
 
 - Kéo giá trị hỗ trợ các dòng thuộc tính YAML cấp cao nhất thông thường được Obsidian hiển thị dưới dạng danh sách văn bản. Không hỗ trợ ánh xạ toàn tài liệu trong `{ ... }`, danh sách đối tượng, danh sách lồng nhau, danh sách trong ngoặc trải trên nhiều dòng, kéo dòng ở chế độ nguồn hoặc chuyển giữa các tệp.
 - Giá trị rỗng hay đơn có thể tham gia nếu Obsidian nhận diện thuộc tính là danh sách. Một số hàng không khớp kiểu cũng hoạt động nếu từng giá trị được phân biệt rõ. Hàng chứa giá trị hỗn hợp mơ hồ được xử lý thận trọng và có thể chỉ nhận giá trị thêm vào cuối.
-- Lệnh bàn phím cần bảng Thuộc tính hiển thị và được hỗ trợ trong ngăn Markdown đang hoạt động. Nếu tệp hay giá trị thay đổi khi hộp thoại đang mở, hãy mở lại lệnh. Nếu bảng Thuộc tính không còn khớp với nội dung ghi chú, hãy mở lại ghi chú trước khi di chuyển giá trị khác. Nếu giá trị đã được ghi nhưng bảng Thuộc tính chưa cập nhật, trước tiên hãy dùng nút làm mới trong thông báo.
+- Lệnh bàn phím cần bảng Thuộc tính hiển thị và được hỗ trợ trong ngăn Markdown đang hoạt động. Nếu tệp hay giá trị thay đổi khi hộp thoại đang mở, hãy mở lại lệnh. Nếu các giá trị đã được lưu nhưng bảng vẫn hiển thị thứ tự cũ, hãy chọn **Làm mới phần Thuộc tính** trong thông báo. Nếu thứ tự vẫn chưa cập nhật, hãy mở lại ghi chú trước khi di chuyển giá trị khác.
 - Giá trị định sẵn chỉ xuất hiện khi chỉnh sửa giá trị trong bảng Thuộc tính. Nếu không có cửa sổ gợi ý gốc, plugin có thể hiển thị chúng cạnh ô nhập. Nếu không nhận diện an toàn được trình soạn thảo hay giao diện gợi ý gốc, bạn vẫn có thể nhập bình thường hoặc dùng gợi ý gốc.
 - Tính năng đổi thứ tự kiểm tra YAML trước khi yêu cầu Obsidian lưu. Nội dung không được hỗ trợ hoặc có xung đột được giữ nguyên. Chọn hay chỉnh sửa thuộc tính trong Obsidian có thể thay đổi ghi chú; chỉ cấu hình gợi ý thì không.
 

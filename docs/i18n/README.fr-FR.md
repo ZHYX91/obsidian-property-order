@@ -36,6 +36,8 @@ Retrouvez plus facilement les noms que vous utilisez dans les suggestions native
 2. Épinglez les noms fréquents, placez les noms occasionnels en fin de liste et masquez les noms indésirables à l’aide de noms exacts ou de règles avec caractères génériques.
 3. Choisissez Par nom, Utilisation récente ou Nombre de notes contenant la propriété. Le **regroupement par type de propriété**, facultatif, regroupe les suggestions normales selon leur type Obsidian, tout en gardant les noms épinglés au début et ceux de fin de liste à la fin.
 
+Pour tester un joker, ajoutez `TQ_*` aux noms masqués et saisissez `TQ_owner` dans **Tester les règles de noms de propriétés**. Vous verrez quelle règle masque le nom dans les suggestions. Les propriétés déjà présentes dans les notes sont conservées.
+
 Suggestions natives avant l’application de ces règles :
 
 ![Suggestions natives de noms de propriétés avant personnalisation](../assets/property-order-key-suggestions-before.png)
@@ -93,7 +95,7 @@ Toutes les versions d’Obsidian prises en charge utilisent les mêmes quatre on
 
 - Le glisser-déposer prend en charge les lignes de propriétés YAML ordinaires de premier niveau qu’Obsidian affiche comme listes textuelles. Les documents entièrement écrits comme mappings `{ ... }`, les listes d’objets, les listes imbriquées, les séquences entre crochets sur plusieurs lignes, le déplacement de lignes en mode source et les déplacements entre fichiers ne sont pas pris en charge.
 - Les valeurs vides ou scalaires peuvent participer si Obsidian identifie leur propriété comme une liste. Certaines lignes signalant une incompatibilité de type fonctionnent aussi lorsque chaque valeur est clairement identifiable. Les lignes ambiguës à valeurs mixtes sont traitées avec prudence et peuvent n’accepter qu’un ajout en fin de liste.
-- La commande clavier nécessite un panneau de propriétés visible et compatible dans le volet Markdown actif. Si le fichier ou les valeurs changent pendant que la boîte de dialogue est ouverte, relancez la commande. Si le panneau des propriétés ne correspond plus au contenu de la note, rouvrez la note avant de déplacer une autre valeur. Si les valeurs ont été écrites mais que le panneau ne s’est pas actualisé, utilisez d’abord le bouton d’actualisation dans la notification.
+- La commande clavier nécessite un panneau de propriétés visible et compatible dans le volet Markdown actif. Si le fichier ou les valeurs changent pendant que la boîte de dialogue est ouverte, relancez la commande. Si les valeurs ont été enregistrées mais que le panneau affiche encore l’ancien ordre, choisissez **Actualiser les propriétés** dans la notification. Si cet ordre persiste, rouvrez la note avant de déplacer une autre valeur.
 - Les valeurs prédéfinies apparaissent uniquement lors de l’édition de valeurs dans les propriétés. Sans fenêtre native de suggestions, le plugin peut les afficher à côté du champ. S’il ne peut pas identifier l’éditeur ou l’interface native de suggestions de façon sûre, la saisie normale ou les suggestions natives restent disponibles.
 - La réorganisation vérifie le YAML avant de demander à Obsidian de l’enregistrer. Les contenus non pris en charge ou conflictuels restent inchangés. Choisir ou modifier une propriété dans Obsidian peut modifier la note ; configurer seulement les suggestions ne le fait pas.
 

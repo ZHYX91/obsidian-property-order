@@ -54,6 +54,17 @@ describe("README marketplace link contract", () => {
     }
   });
 
+  it("keeps wildcard previews and the post-save refresh action discoverable in every guide", async () => {
+    for (const { id } of SUPPORTED_LOCALES) {
+      const guide = id === "en" ? "README.md" : `docs/i18n/README.${id}.md`;
+      const markdown = await readFile(path.join(fixtureRoot, guide), "utf8");
+      const example = markdown.split("\n\n").find((paragraph) => paragraph.includes("`TQ_owner`"));
+      expect(example, guide).toContain("`TQ_*`");
+      expect(example, guide).toContain(getTranslation(id, "settings.keyOrder.ruleDiagnostic.name"));
+      expect(markdown, guide).toContain(getTranslation(id, "notice.propertiesRefreshAction"));
+    }
+  });
+
   it.each(["vi-VN", "ar"])("rejects supported UI language %s without its complete README", async (locale) => {
     await rm(path.join(fixtureRoot, `docs/i18n/README.${locale}.md`));
 

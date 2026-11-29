@@ -36,6 +36,8 @@ Finde häufig verwendete Namen leichter in Obsidians nativen Vorschlägen unter 
 2. Hefte häufig verwendete Namen an, stelle selten benötigte ans Ende und blende unerwünschte Namen mit exakten Namen oder Platzhalterregeln aus.
 3. Wähle Nach Name, Zuletzt verwendet oder Notizen mit dieser Eigenschaft. Die optionale **Gruppierung nach Eigenschaftstyp** gruppiert normale Vorschläge nach Obsidian-Typ; angeheftete Namen bleiben vorn und ans Ende gesetzte Namen hinten.
 
+Zum Testen eines Platzhalters trage `TQ_*` bei den ausgeblendeten Namen und `TQ_owner` unter **Regeln für Eigenschaftsnamen testen** ein. Dort siehst du die passende Regel. Der Name verschwindet aus den Vorschlägen. Vorhandene Eigenschaften in Notizen bleiben erhalten.
+
 Native Namensvorschläge vor dem Anwenden der Regeln:
 
 ![Native Vorschläge für Eigenschaftsnamen vor der Anpassung](../assets/property-order-key-suggestions-before.png)
@@ -93,7 +95,7 @@ Alle unterstützten Obsidian-Versionen verwenden dieselben vier Registerkarten:
 
 - Das Ziehen von Werten unterstützt normale YAML-Eigenschaftszeilen auf oberster Ebene, die Obsidian als Textlisten darstellt. Nicht unterstützt werden ganze Dokumente als `{ ... }`-Mapping, Objektlisten, verschachtelte Listen, mehrzeilige Flow-Listen, Zeilenziehen im Quellmodus und Verschieben zwischen Dateien.
 - Leere oder skalare Werte können teilnehmen, wenn Obsidian ihre Eigenschaft als Liste erkennt. Einige Zeilen mit Typkonflikten funktionieren ebenfalls, wenn die einzelnen Werte eindeutig sind. Mehrdeutige Zeilen mit gemischten Werten werden vorsichtig behandelt und erlauben möglicherweise nur das Anhängen.
-- Der Tastaturbefehl benötigt ein sichtbares, unterstütztes Properties-Panel im aktiven Markdown-Bereich. Ändern sich Datei oder Werte bei geöffnetem Dialog, öffne den Befehl erneut. Wenn die Eigenschaftenansicht nicht mehr mit der Notiz übereinstimmt, öffne die Notiz erneut, bevor du einen weiteren Wert verschiebst. Wurden die Werte bereits geschrieben, die Eigenschaftenansicht aber nicht aktualisiert, verwende zuerst die Schaltfläche zum Aktualisieren in der Meldung.
+- Der Tastaturbefehl benötigt ein sichtbares, unterstütztes Properties-Panel im aktiven Markdown-Bereich. Ändern sich Datei oder Werte bei geöffnetem Dialog, öffne den Befehl erneut. Wurden die Werte gespeichert, zeigt das Panel aber noch die alte Reihenfolge, wähle in der Meldung **Eigenschaftenansicht aktualisieren**. Bleibt die Anzeige unverändert, öffne die Notiz erneut, bevor du einen weiteren Wert verschiebst.
 - Eigene Vorgaben erscheinen nur beim Bearbeiten von Werten in Properties. Ohne natives Vorschlagsfenster kann das Plugin sie neben dem Eingabefeld anzeigen. Kann es den Editor oder die native Vorschlagsoberfläche nicht sicher erkennen, bleiben normale Eingaben oder native Vorschläge verfügbar.
 - Vor der Speicheranfrage an Obsidian prüft die Wertreihenfolge das YAML. Nicht unterstützter oder widersprüchlicher Inhalt bleibt unverändert. Die Auswahl oder Bearbeitung einer Eigenschaft in Obsidian kann die Notiz verändern; reine Vorschlagseinstellungen tun dies nicht.
 
