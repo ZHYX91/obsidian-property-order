@@ -180,6 +180,15 @@ describe("createSettingsTabLayout", () => {
       );
       const activeTab = container.querySelector<HTMLElement>("[role=tab][aria-selected=true]");
 
+      for (const modifiers of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }]) {
+        const modified = new KeyboardEvent("keydown", { key, ...modifiers, bubbles: true, cancelable: true });
+        activeTab?.dispatchEvent(modified);
+        expect(modified.defaultPrevented).toBe(false);
+      }
+      const handled = new KeyboardEvent("keydown", { key, cancelable: true });
+      handled.preventDefault();
+      activeTab?.dispatchEvent(handled);
+      expect(onSelect).not.toHaveBeenCalled();
       activeTab?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
       expect(onSelect).toHaveBeenCalledWith(expectedTab);
     },
