@@ -39,6 +39,7 @@ export type ValueWritebackResult =
 interface ValueWritebackOptions {
   canFinalize?: () => boolean;
   canWrite?: () => boolean;
+  peersShowContent?: (original: string, committed?: string) => boolean;
   editor: Editor;
   expectedContent: string | null;
   sourceContext: PropertyPillContext;
@@ -139,12 +140,15 @@ export async function writePropertyValueDrop(
 
   const commitResult = await commitHiddenFrontmatterEditorTransaction({
     canFinalize: options.canFinalize,
+    peersShowContent: options.peersShowContent,
     changes,
     editor: options.editor,
     expectedContent: nextContent,
     originalContent: currentContent,
     view: options.view,
   });
+
+  if (commitResult.status === "conflict") return commitResult;
 
   if (commitResult.status === "committed") {
     return {

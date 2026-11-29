@@ -1,7 +1,7 @@
 import { Notice, type Editor, type Plugin } from "obsidian";
 import { blurFocusedPropertyEditor, findPropertyListContextByKey } from "../../obsidian/properties-dom";
 import { reconcileMetadataEditorProperties } from "../../obsidian/metadata-editor-refresh";
-import { isCurrentFileIdentity, resolvePaneFileContext } from "../../obsidian/pane-context";
+import { isCurrentFileIdentity, resolvePaneFileContext, viewShowsContent } from "../../obsidian/pane-context";
 import type { TranslationKey } from "../../shared/i18n";
 import { arePropertiesAlignedWithContent } from "./property-list-alignment";
 import { PropertiesRefreshNotices } from "./properties-refresh-notices";
@@ -469,6 +469,7 @@ export class PropertyValueReconciler {
     }
 
     const currentContent = context.editor.getValue();
+    if (!viewShowsContent(context.view, currentContent)) return { status: "diverged" };
 
     if (currentContent === context.committedContent) {
       return { content: context.committedContent, status: "current" };

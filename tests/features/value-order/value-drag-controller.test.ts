@@ -9,6 +9,7 @@ import {
   type EditorTransaction,
   type Plugin,
   type TFile,
+  type WorkspaceLeaf,
 } from "obsidian";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -305,6 +306,7 @@ function createHarness(): ControllerHarness {
     contentEl: pane,
     editor: editor.instance,
     file,
+    getMode: () => "source",
     getViewData: () => editor.getContent(),
     requestSave: vi.fn(),
     setViewData: vi.fn((nextContent: string) => {
@@ -2624,6 +2626,28 @@ describe("PropertyValueOrderController", () => {
     harness.cleanup();
   });
 
+  it("does not reload hidden editor content over a newer visible note on refresh retry", async () => {
+    installRafHarness();
+    const harness = createHarness();
+    harness.leaf.view.setViewData = vi.fn();
+    dispatchPointer(harness.pill, "pointerdown", 10);
+    dispatchPointer(document, "pointermove", 250);
+    dispatchPointer(document, "pointerup", 250);
+    await waitForDragFinish();
+    const retry = noticeElements.at(-1)?.querySelector<HTMLButtonElement>(".property-order-notice-action");
+    expect(retry).toBeTruthy();
+    const visible = harness.editor.getContent() + "\nNew reading view paragraph";
+    harness.leaf.view.getViewData = () => visible;
+    const callsBeforeRetry = vi.mocked(harness.leaf.view.setViewData).mock.calls.length;
+    retry?.click();
+    await vi.waitFor(() => expect(noticeElements.at(-1)?.textContent).toBe(
+      "Property Order: the editor returned an unexpected result. Check the note in Source mode before continuing.",
+    ));
+    expect(harness.leaf.view.setViewData).toHaveBeenCalledTimes(callsBeforeRetry);
+    expect(harness.editor.transaction).toHaveBeenCalledOnce();
+    harness.cleanup();
+  });
+
   it("lets the user retry a stale Properties refresh without another write", async () => {
     installRafHarness();
     const harness = createHarness();
@@ -3312,6 +3336,43 @@ describe("PropertyValueOrderController", () => {
       harness.cleanup();
     }
   });
+
+  it("does not start a keyboard reorder from a hidden editor with a stale note body", () => {
+    const harness = createHarness();
+    harness.leaf.view.getViewData = () => harness.editor.getContent() + "\nNew unsaved paragraph";
+    expect(harness.controller.prepareKeyboardReorder(harness.leaf.containerEl)).toBeNull();
+    expect(harness.editor.transaction).not.toHaveBeenCalled();
+    harness.cleanup();
+  });
+
+  it.each(["before this transaction", "while this transaction settles", "host propagation"] as const)(
+    "checks a second pane for the same note %s", async (stage) => {
+      const harness = createHarness();
+      const original = harness.editor.getContent();
+      const newer = original + "\nAnother pane's edit";
+      let peerContent = stage === "before this transaction" ? newer : original;
+      const peer = {
+        view: Object.assign(new MarkdownView({} as never), { file: harness.file, getViewData: () => peerContent }),
+      } as unknown as WorkspaceLeaf;
+      const workspace = harness.plugin.app.workspace;
+      const iterate = workspace.iterateAllLeaves;
+      vi.spyOn(workspace, "iterateAllLeaves").mockImplementation((callback) => {
+        iterate.call(workspace, callback);
+        callback(peer);
+      });
+      const draft = harness.controller.prepareKeyboardReorder(harness.leaf.containerEl);
+      expect(draft).not.toBeNull();
+      const submitted = draft?.submit({ action: "down", sourceProperty: "flow", sourceIndex: 0 });
+      if (stage === "while this transaction settles") peerContent = newer;
+
+      expect(await submitted).toBe(stage === "host propagation");
+      expect(harness.editor.transaction).toHaveBeenCalledTimes(stage === "before this transaction" ? 0 : 1);
+      expect(harness.leaf.view.setViewData).toHaveBeenCalledTimes(stage === "host propagation" ? 1 : 0);
+      expect(harness.leaf.view.requestSave).toHaveBeenCalledTimes(stage === "host propagation" ? 1 : 0);
+      expect(peerContent).toBe(stage === "host propagation" ? original : newer);
+      harness.cleanup();
+    },
+  );
 
   it("rejects a dragged value changed in the editor before release", async () => {
     const raf = installRafHarness();

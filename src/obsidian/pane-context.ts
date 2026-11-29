@@ -13,6 +13,26 @@ export interface PaneFileContext {
   view: MarkdownView;
 }
 
+export function viewShowsContent(view: MarkdownView, expected: string, alternative?: string): boolean {
+  try {
+    const visible = view.getViewData();
+    return visible === expected || (alternative !== undefined && visible === alternative);
+  } catch {
+    return false;
+  }
+}
+
+export function siblingViewsShowContent(
+  plugin: Plugin, owner: MarkdownView, file: TFile, expected: string, alternative?: string,
+): boolean {
+  let compatible = true;
+  plugin.app.workspace.iterateAllLeaves(({ view }) => {
+    if (!compatible || !(view instanceof MarkdownView) || view === owner || view.file?.path !== file.path) return;
+    compatible = view.file === file && viewShowsContent(view, expected, alternative);
+  });
+  return compatible;
+}
+
 export function isCurrentFileIdentity(plugin: Plugin, file: TFile, originalPath: string): boolean {
   return file.path === originalPath && plugin.app.vault.getAbstractFileByPath(originalPath) === file;
 }

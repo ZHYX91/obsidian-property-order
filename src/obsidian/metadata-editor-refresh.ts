@@ -1,5 +1,6 @@
 import { parseYaml, type Editor, type MarkdownView, type TFile } from "obsidian";
 
+import { viewShowsContent } from "./pane-context";
 import { extractFrontmatterBounds } from "../core/frontmatter/bounds";
 import {
   blurFocusedPropertyEditor,
@@ -149,6 +150,7 @@ function isOriginalDocumentCurrent(options: MetadataEditorRefreshOptions): boole
     options.view.editor === options.editor &&
     options.view.file === options.file &&
     options.editor.getValue() === options.expectedContent &&
+    viewShowsContent(options.view, options.expectedContent) &&
     options.view.containerEl.ownerDocument === options.document &&
     options.paneContainer.isConnected &&
     options.paneContainer.ownerDocument === options.document
