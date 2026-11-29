@@ -10,6 +10,24 @@ Controla las sugerencias y los valores de listas en las propiedades de Obsidian.
 
 Estas funciones son independientes. Property Order gestiona sugerencias y valores de listas; no reorganiza los propios campos de propiedades de una nota. Requiere Obsidian 1.12.7 o posterior, en escritorio o móvil.
 
+## Instalación
+
+### Complementos de la comunidad (recomendado)
+
+En Obsidian, abre **Ajustes → Complementos de la comunidad → Explorar**, busca **Property Order** y elige **Instalar** y **Activar**. También puedes abrir su [página en el catálogo de complementos de la comunidad](https://obsidian.md/plugins?id=property-order). Usa las instrucciones del ZIP siguientes solo si necesitas instalarlo manualmente.
+
+**Fijar un nombre**
+
+Usa una propiedad llamada `status` en una nota y fíjala en **Ajustes → Property Order → Nombres sugeridos**. En otra nota que aún no tenga ese campo, elige **Añadir propiedad**. Su nombre aparecerá entre las primeras sugerencias. Fijarlo solo cambia el menú.
+
+### Instalación manual
+
+Descarga `property-order-<version>.zip` de la [última versión publicada](https://github.com/ZHYX91/obsidian-property-order/releases/latest) y descomprímelo en `Vault/.obsidian/plugins/`. El archivo contiene la carpeta `property-order/` con `main.js`, `manifest.json` y `styles.css`. Recarga Obsidian y activa Property Order en los complementos de la comunidad.
+
+### Actualización
+
+Haz una copia de seguridad de `Vault/.obsidian/plugins/property-order/data.json` y conserva el archivo si existe. Sustituye únicamente `main.js`, `manifest.json` y `styles.css`. Borra `data.json` solo si quieres restablecer expresamente todas las preferencias del complemento.
+
 ## Sugerencias de nombres de propiedades
 
 Encuentra más fácilmente los nombres que usas en las sugerencias nativas de **Añadir propiedad** de Obsidian.
@@ -17,8 +35,6 @@ Encuentra más fácilmente los nombres que usas en las sugerencias nativas de **
 1. Abre **Ajustes → Property Order → Nombres sugeridos**.
 2. Fija los nombres frecuentes arriba, coloca los ocasionales al final y oculta los que no necesites mediante nombres exactos o reglas con comodines.
 3. Elige Por nombre, Uso reciente o Notas que contienen esta propiedad. La **agrupación por tipo de propiedad**, opcional, agrupa las sugerencias normales por tipo de Obsidian, manteniendo los nombres fijados arriba y los destinados al final abajo.
-
-Por ejemplo, fija `status` y `owner` y oculta `legacy_code`. Abre **Añadir propiedad** en una nota para ver el resultado. Estas reglas organizan los nombres que Obsidian ya ofrece; fijar un nombre no crea una nueva sugerencia ni mueve un campo de la nota.
 
 Sugerencias nativas antes de aplicar las reglas:
 
@@ -60,20 +76,6 @@ Cada reordenación o movimiento completado es una única edición que se puede d
 
 **Conservar el formato actual es la opción predeterminada.** Puedes elegir listas entre corchetes o un elemento por línea en **Orden de valores**. Cambiar a corchetes puede hacer perder comentarios o líneas en blanco; conserva el formato actual si son importantes. Despliega **Ejemplos de formato** junto a **Formato de lista tras reordenar** para comparar las opciones.
 
-## Instalación
-
-### Complementos de la comunidad (recomendado)
-
-En Obsidian, abre **Ajustes → Complementos de la comunidad → Explorar**, busca **Property Order** y elige **Instalar** y **Activar**. También puedes abrir su [página en el catálogo de complementos de la comunidad](https://obsidian.md/plugins?id=property-order). Usa las instrucciones del ZIP siguientes solo si necesitas instalarlo manualmente.
-
-### Instalación manual
-
-Descarga `property-order-<version>.zip` de la [última versión publicada](https://github.com/ZHYX91/obsidian-property-order/releases/latest) y descomprímelo en `Vault/.obsidian/plugins/`. El archivo contiene la carpeta `property-order/` con `main.js`, `manifest.json` y `styles.css`. Recarga Obsidian y activa Property Order en los complementos de la comunidad.
-
-### Actualización
-
-Haz una copia de seguridad de `Vault/.obsidian/plugins/property-order/data.json` y conserva el archivo si existe. Sustituye únicamente `main.js`, `manifest.json` y `styles.css`. Borra `data.json` solo si quieres restablecer expresamente todas las preferencias del complemento.
-
 ## Referencia de ajustes
 
 Todas las versiones de Obsidian compatibles usan las mismas cuatro pestañas:
@@ -86,8 +88,6 @@ Todas las versiones de Obsidian compatibles usan las mismas cuatro pestañas:
 | **Valores sugeridos** | Comportamiento predeterminado que requiere activación, reglas por propiedad, valores predefinidos y borrado de los contadores de selección. |
 
 **Orden de propiedades en esta página** solo organiza las propiedades de las tarjetas de reglas y del editor personalizado. No cambia los campos de las notas ni el orden de las sugerencias de valores.
-
-La interfaz y el README están disponibles en inglés, chino simplificado, chino tradicional, alemán, francés, español, portugués de Brasil, ruso, japonés, coreano, vietnamita y árabe.
 
 ## Compatibilidad y limitaciones
 
@@ -104,6 +104,8 @@ Property Order funciona localmente. No requiere cuenta, no sube contenido de las
 El número de notas usa los metadatos de frontmatter en caché en vez de leer el cuerpo de cada nota. El historial reciente de nombres (hasta 100) y los contadores de selección confirmada de valores solo se guardan en el almacenamiento local de esta bóveda en el dispositivo actual, separados de `data.json`. No se sincronizan y se pueden borrar desde los ajustes. Pasar el puntero, explorar, cancelar y las ediciones sin confirmar no los actualizan.
 
 ## Desarrollo y ayuda
+
+En **General** → **Ayuda y soporte**, elige **Guía de uso** para leer la guía en el idioma de la interfaz o **Informar de un problema** para comunicar un problema.
 
 Usa Node.js 24.19.0 y npm 11.17.0. Instala las versiones de las dependencias registradas en `package-lock.json` y ejecuta después todas las comprobaciones del repositorio:
 

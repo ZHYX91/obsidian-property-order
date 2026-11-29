@@ -1,6 +1,6 @@
 # Property Order documentation
 
-Start with the [project README](../README.md) for installation and everyday use.
+For installation and everyday use, open the [English guide](../README.md) or [简体中文使用指南](i18n/README.zh-CN.md). The language menu at the top of either guide links to all 12 editions.
 
 | Topic | English | 简体中文 |
 | --- | --- | --- |
