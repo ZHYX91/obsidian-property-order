@@ -66,6 +66,28 @@ describe("YAML property key separation", () => {
     })).toBeNull();
   });
 
+  it.each(["&ref tags", "!!str tags", "? tags", "- next"])("keeps quoted literal %s editable beside an anchored value", (key) => {
+    const input = `---\nother: &ref untouched\n"${key}": [alpha, beta]\n---\nBody\n`;
+    expect(readYaml(input)).toEqual({ other: "untouched", [key]: ["alpha", "beta"] });
+    expect(getFrontmatterListPropertyValues(input, key)).toEqual(["alpha", "beta"]);
+    expect(reorderFrontmatterListProperty(input, {
+      propertyKey: key, sourceIndex: 1, targetSlot: 0, writebackFormat: "preserve",
+    })).toBe(input.replace("[alpha, beta]", "[beta, alpha]"));
+  });
+
+  it("does not claim a mapping inside an unindented sequence item as a top-level key", () => {
+    const input = "---\nparent:\n- next: [alpha, beta]\n---\nBody\n";
+    expect(readYaml(input)).toEqual({ parent: [{ next: ["alpha", "beta"] }] });
+    expect(getFrontmatterListPropertyValues(input, "- next")).toBeNull();
+  });
+
+  it.each(["&ref tags", "!!str tags"])("rejects a duplicate key obscured by %s", (decorated) => {
+    const input = `---\ntags: [first, second]\n${decorated}: [other]\n---\nBody\n`;
+    const parsed = parseDocument(input.slice(4, input.indexOf("\n---\n", 4)));
+    expect(parsed.errors.map((error) => error.code)).toContain("DUPLICATE_KEY");
+    expect(getFrontmatterListPropertyValues(input, "tags")).toBeNull();
+  });
+
   it.each(["tags  ", "tags\t"])("preserves ASCII separator spacing in %j", (keyText) => {
     const input = `---\n${keyText}: [alpha, beta]\n---\nBody\n`;
     expect(readYaml(input)).toEqual({ tags: ["alpha", "beta"] });

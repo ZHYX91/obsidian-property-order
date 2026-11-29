@@ -11,7 +11,7 @@ export interface PropertyLine {
 }
 
 export function parseTopLevelPropertyLine(line: string): PropertyLine | null {
-  if (line.length === 0 || /^[ \t]/.test(line)) {
+  if (line.length === 0 || /^[ \t&*!|>%]|^[-?:](?:[ \t]|$)/.test(line)) {
     return null;
   }
 

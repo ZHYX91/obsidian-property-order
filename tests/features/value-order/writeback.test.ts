@@ -172,6 +172,27 @@ describe("writePropertyValueDrop", () => {
       expect(fixture.getContent()).toBe(current);
     });
 
+    it.each(["&ref tags", "!!str tags"])("preserves a different YAML key after %s loses its quotes", async (property) => {
+      const expected = `---\nother: retained\n"${property}": [alpha, beta]\n---\nBody\n`;
+      const current = expected.replace(`"${property}"`, property);
+      expect(parseFrontmatterDocument(expected).data).toEqual({ other: "retained", [property]: ["alpha", "beta"] });
+      expect(parseFrontmatterDocument(current).data).toEqual({ other: "retained", tags: ["alpha", "beta"] });
+      const fixture = createEditorWithCurrentContent(current);
+      const requestSave = vi.fn();
+      const result = await writeTestPropertyValueDrop({
+        editor: fixture.editor,
+        expectedContent: expected,
+        sourceContext: createContext(property, 0),
+        target: createTarget(property, "reorder", 2),
+        writebackFormat,
+      }, { requestSave });
+
+      expect(result.status).toBe("conflict");
+      expect(fixture.transactions).toEqual([]);
+      expect(requestSave).not.toHaveBeenCalled();
+      expect(fixture.getContent()).toBe(current);
+    });
+
     it("changes only the intended property in a supported block mapping", async () => {
       const source = "---\nobject: {flow: [nested, values]}\nflow: [alpha, beta]\n---\nBody\n";
       const fixture = createEditorWithCurrentContent(source);
