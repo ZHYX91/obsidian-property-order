@@ -10,10 +10,10 @@ const contentByLocale = {
   en: {
     semanticPhrases: ["property-type grouping"],
     sections: [
+      "Installation",
       "Property name suggestions",
       "Property value suggestions",
       "List value ordering",
-      "Installation",
       "Settings reference",
       "Compatibility and limitations",
       "Privacy and security",
@@ -24,10 +24,10 @@ const contentByLocale = {
   "zh-CN": {
     semanticPhrases: ["属性类型分组"],
     sections: [
+      "安装",
       "属性名候选",
       "属性值候选",
       "列表值重排与移动",
-      "安装",
       "设置参考",
       "兼容性与限制",
       "隐私与安全",
@@ -38,77 +38,77 @@ const contentByLocale = {
   "zh-TW": {
     semanticPhrases: ["屬性類型分組"],
     sections: [
-      "屬性名稱候選", "屬性值候選", "清單值重排與移動", "安裝", "設定參考",
+      "安裝", "屬性名稱候選", "屬性值候選", "清單值重排與移動", "設定參考",
       "相容性與限制", "隱私與安全", "開發與支援", "授權條款",
     ],
   },
   "de-DE": {
     semanticPhrases: ["Gruppierung nach Eigenschaftstyp"],
     sections: [
-      "Vorschläge für Eigenschaftsnamen", "Vorschläge für Eigenschaftswerte", "Listenwerte umordnen",
-      "Installation", "Einstellungsübersicht", "Kompatibilität und Einschränkungen",
+      "Installation", "Vorschläge für Eigenschaftsnamen", "Vorschläge für Eigenschaftswerte",
+      "Listenwerte umordnen", "Einstellungsübersicht", "Kompatibilität und Einschränkungen",
       "Datenschutz und Sicherheit", "Entwicklung und Hilfe", "Lizenz",
     ],
   },
   "fr-FR": {
     semanticPhrases: ["regroupement par type de propriété"],
     sections: [
-      "Suggestions de noms de propriétés", "Suggestions de valeurs de propriétés", "Réorganiser les valeurs de liste",
-      "Installation", "Référence des paramètres", "Compatibilité et limites",
+      "Installation", "Suggestions de noms de propriétés", "Suggestions de valeurs de propriétés",
+      "Réorganiser les valeurs de liste", "Référence des paramètres", "Compatibilité et limites",
       "Confidentialité et sécurité", "Développement et assistance", "Licence",
     ],
   },
   "es-ES": {
     semanticPhrases: ["agrupación por tipo de propiedad"],
     sections: [
-      "Sugerencias de nombres de propiedades", "Sugerencias de valores de propiedades", "Reordenar valores de listas",
-      "Instalación", "Referencia de ajustes", "Compatibilidad y limitaciones",
+      "Instalación", "Sugerencias de nombres de propiedades", "Sugerencias de valores de propiedades",
+      "Reordenar valores de listas", "Referencia de ajustes", "Compatibilidad y limitaciones",
       "Privacidad y seguridad", "Desarrollo y ayuda", "Licencia",
     ],
   },
   "pt-BR": {
     semanticPhrases: ["agrupamento por tipo de propriedade"],
     sections: [
-      "Sugestões de nomes de propriedades", "Sugestões de valores de propriedades", "Reordenar valores de listas",
-      "Instalação", "Referência de configurações", "Compatibilidade e limitações",
+      "Instalação", "Sugestões de nomes de propriedades", "Sugestões de valores de propriedades",
+      "Reordenar valores de listas", "Referência de configurações", "Compatibilidade e limitações",
       "Privacidade e segurança", "Desenvolvimento e suporte", "Licença",
     ],
   },
   "ru-RU": {
     semanticPhrases: ["группировка по типу свойства"],
     sections: [
-      "Подсказки имён свойств", "Подсказки значений свойств", "Порядок значений списков",
-      "Установка", "Справочник настроек", "Совместимость и ограничения",
+      "Установка", "Подсказки имён свойств", "Подсказки значений свойств",
+      "Порядок значений списков", "Справочник настроек", "Совместимость и ограничения",
       "Конфиденциальность и безопасность", "Разработка и поддержка", "Лицензия",
     ],
   },
   "ja-JP": {
     semanticPhrases: ["プロパティの種類ごとに候補をまとめる"],
     sections: [
-      "プロパティ名の候補", "プロパティ値の候補", "リスト値の並べ替えと移動", "インストール", "設定リファレンス",
+      "インストール", "プロパティ名の候補", "プロパティ値の候補", "リスト値の並べ替えと移動", "設定リファレンス",
       "互換性と制限", "プライバシーとセキュリティ", "開発とサポート", "ライセンス",
     ],
   },
   "ko-KR": {
     semanticPhrases: ["속성 유형별로 후보 묶기"],
     sections: [
-      "속성 이름 후보", "속성 값 후보", "목록 값 순서 변경 및 이동", "설치", "설정 참고",
+      "설치", "속성 이름 후보", "속성 값 후보", "목록 값 순서 변경 및 이동", "설정 참고",
       "호환성 및 제한 사항", "개인정보 보호 및 보안", "개발 및 지원", "라이선스",
     ],
   },
   "vi-VN": {
     semanticPhrases: ["Nhóm gợi ý theo kiểu thuộc tính"],
     sections: [
-      "Gợi ý tên thuộc tính", "Gợi ý giá trị thuộc tính", "Sắp xếp và di chuyển giá trị danh sách",
-      "Cài đặt", "Tham khảo cài đặt", "Khả năng tương thích và giới hạn",
+      "Cài đặt", "Gợi ý tên thuộc tính", "Gợi ý giá trị thuộc tính",
+      "Sắp xếp và di chuyển giá trị danh sách", "Tham khảo cài đặt", "Khả năng tương thích và giới hạn",
       "Quyền riêng tư và bảo mật", "Phát triển và hỗ trợ", "Giấy phép",
     ],
   },
   ar: {
     semanticPhrases: ["تجميع الاقتراحات حسب نوع الخاصية"],
     sections: [
-      "اقتراحات أسماء الخصائص", "اقتراحات قيم الخصائص", "إعادة ترتيب قيم القوائم",
-      "التثبيت", "مرجع الإعدادات", "التوافق والقيود",
+      "التثبيت", "اقتراحات أسماء الخصائص", "اقتراحات قيم الخصائص",
+      "إعادة ترتيب قيم القوائم", "مرجع الإعدادات", "التوافق والقيود",
       "الخصوصية والأمان", "التطوير والدعم", "الترخيص",
     ],
   },

@@ -10,6 +10,24 @@ Gérez les suggestions et les valeurs de liste dans les propriétés d’Obsidia
 
 Ces fonctions sont indépendantes. Property Order gère les suggestions et les valeurs de liste ; il ne réorganise pas les champs de propriétés eux-mêmes dans une note. Nécessite Obsidian 1.12.7 ou ultérieur, sur ordinateur ou mobile.
 
+## Installation
+
+### Modules complémentaires (recommandé)
+
+Dans Obsidian, ouvrez **Paramètres → Modules complémentaires → Parcourir**, recherchez **Property Order**, puis choisissez **Installer** et **Activer**. Vous pouvez aussi ouvrir sa [page dans le catalogue des modules complémentaires](https://obsidian.md/plugins?id=property-order). Suivez les instructions ZIP ci-dessous uniquement si une installation manuelle est nécessaire.
+
+**Épingler un premier nom**
+
+Utilisez une propriété nommée `status` dans une note, puis épinglez `status` dans **Paramètres → Property Order → Noms suggérés**. Dans une autre note qui ne contient pas ce champ, choisissez **Ajouter une propriété**. Son nom figure à présent parmi les premières suggestions. L’épinglage modifie uniquement le menu.
+
+### Installation manuelle
+
+Téléchargez `property-order-<version>.zip` depuis la [dernière version publiée](https://github.com/ZHYX91/obsidian-property-order/releases/latest) et décompressez-le dans `Vault/.obsidian/plugins/`. L’archive contient le dossier `property-order/` avec `main.js`, `manifest.json` et `styles.css`. Rechargez Obsidian, puis activez Property Order dans les modules complémentaires.
+
+### Mise à jour
+
+Sauvegardez et conservez `Vault/.obsidian/plugins/property-order/data.json` si ce fichier existe. Remplacez uniquement `main.js`, `manifest.json` et `styles.css`. Ne supprimez `data.json` que si vous souhaitez explicitement réinitialiser toutes les préférences du module.
+
 ## Suggestions de noms de propriétés
 
 Retrouvez plus facilement les noms que vous utilisez dans les suggestions natives **Ajouter une propriété** d’Obsidian.
@@ -17,8 +35,6 @@ Retrouvez plus facilement les noms que vous utilisez dans les suggestions native
 1. Ouvrez **Paramètres → Property Order → Noms suggérés**.
 2. Épinglez les noms fréquents, placez les noms occasionnels en fin de liste et masquez les noms indésirables à l’aide de noms exacts ou de règles avec caractères génériques.
 3. Choisissez Par nom, Utilisation récente ou Nombre de notes contenant la propriété. Le **regroupement par type de propriété**, facultatif, regroupe les suggestions normales selon leur type Obsidian, tout en gardant les noms épinglés au début et ceux de fin de liste à la fin.
-
-Par exemple, épinglez `status` et `owner`, puis masquez `legacy_code`. Ouvrez **Ajouter une propriété** dans une note pour voir le résultat. Ces règles organisent les noms déjà proposés par Obsidian ; épingler un nom ne crée pas de nouvelle suggestion et ne déplace aucun champ dans la note.
 
 Suggestions natives avant l’application de ces règles :
 
@@ -60,20 +76,6 @@ Chaque réorganisation ou déplacement terminé constitue une seule modification
 
 **Conserver le format actuel est le réglage par défaut.** Dans **Ordre des valeurs**, vous pouvez choisir des listes entre crochets ou un élément par ligne. Le passage aux crochets peut faire perdre les commentaires ou lignes vides ; conservez le format actuel s’ils sont importants. Dépliez **Exemples de format** à côté de **Format des listes après réorganisation** pour comparer les options.
 
-## Installation
-
-### Modules complémentaires (recommandé)
-
-Dans Obsidian, ouvrez **Paramètres → Modules complémentaires → Parcourir**, recherchez **Property Order**, puis choisissez **Installer** et **Activer**. Vous pouvez aussi ouvrir sa [page dans le catalogue des modules complémentaires](https://obsidian.md/plugins?id=property-order). Suivez les instructions ZIP ci-dessous uniquement si une installation manuelle est nécessaire.
-
-### Installation manuelle
-
-Téléchargez `property-order-<version>.zip` depuis la [dernière version publiée](https://github.com/ZHYX91/obsidian-property-order/releases/latest) et décompressez-le dans `Vault/.obsidian/plugins/`. L’archive contient le dossier `property-order/` avec `main.js`, `manifest.json` et `styles.css`. Rechargez Obsidian, puis activez Property Order dans les modules complémentaires.
-
-### Mise à jour
-
-Sauvegardez et conservez `Vault/.obsidian/plugins/property-order/data.json` si ce fichier existe. Remplacez uniquement `main.js`, `manifest.json` et `styles.css`. Ne supprimez `data.json` que si vous souhaitez explicitement réinitialiser toutes les préférences du module.
-
 ## Référence des paramètres
 
 Toutes les versions d’Obsidian prises en charge utilisent les mêmes quatre onglets :
@@ -86,8 +88,6 @@ Toutes les versions d’Obsidian prises en charge utilisent les mêmes quatre on
 | **Valeurs suggérées** | Comportement par défaut à activer, règles par propriété, valeurs prédéfinies et remise à zéro des compteurs de sélection. |
 
 **Ordre des propriétés sur cette page** ne réorganise que les propriétés des cartes de règles et de l’éditeur personnalisé. Il ne change ni les champs des notes ni l’ordre des valeurs suggérées.
-
-L’interface et le README sont disponibles en anglais, chinois simplifié, chinois traditionnel, allemand, français, espagnol, portugais du Brésil, russe, japonais, coréen, vietnamien et arabe.
 
 ## Compatibilité et limites
 
@@ -104,6 +104,8 @@ Property Order fonctionne localement. Il ne nécessite aucun compte, ne téléve
 Le nombre de notes utilise les métadonnées frontmatter en cache plutôt que de lire le corps de chaque note. L’historique récent des noms (100 au maximum) et les compteurs de sélection confirmée des valeurs sont enregistrés uniquement dans le stockage local de ce coffre sur l’appareil actuel, séparément de `data.json`. Ils ne sont pas synchronisés et peuvent être effacés depuis les paramètres. Le survol, la consultation, l’annulation et les modifications non confirmées ne les mettent pas à jour.
 
 ## Développement et assistance
+
+Dans **Général** → **Aide et assistance**, choisissez **Guide d’utilisation** pour lire le guide dans la langue de votre interface ou **Signaler un problème** pour signaler un problème.
 
 Utilisez Node.js 24.19.0 et npm 11.17.0. Installez les versions des dépendances consignées dans `package-lock.json`, puis exécutez toutes les vérifications du dépôt :
 
