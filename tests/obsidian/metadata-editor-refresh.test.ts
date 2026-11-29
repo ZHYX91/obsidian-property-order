@@ -34,6 +34,13 @@ describe("native Metadata editor refresh", () => {
     expect(fixture.getContent()).toBe(fixture.expectedContent);
   });
 
+  it("leaves native Properties alone when the current view displays newer Markdown", () => {
+    const fixture = createFixture();
+    fixture.view.getViewData = () => fixture.expectedContent + "\nNew reading view body";
+    expect(fixture.reconcile()).toBe("stale");
+    expect(fixture.synchronize).not.toHaveBeenCalled();
+  });
+
   it("does nothing when the native Properties row is already aligned", () => {
     const fixture = createFixture(["beta", "alpha"]);
 
@@ -182,6 +189,7 @@ function createFixture(initialValues: readonly string[] = ["alpha", "beta"]): Re
     containerEl: pane,
     editor,
     file,
+    getViewData: () => content,
     getFile: () => file,
   } as unknown as MarkdownView & {
     getFile: () => TFile;

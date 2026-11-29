@@ -10,6 +10,24 @@ Steuere Vorschläge und Listenwerte in Obsidian Properties.
 
 Die Funktionen sind unabhängig voneinander. Property Order verwaltet Vorschläge und Listenwerte; die Eigenschaftsfelder selbst werden in einer Notiz nicht umgestellt. Erfordert Obsidian 1.12.7 oder neuer auf Desktop oder Mobilgerät.
 
+## Installation
+
+### Community-Erweiterungen (empfohlen)
+
+Öffne in Obsidian **Einstellungen → Community-Erweiterungen → Durchsuchen**, suche nach **Property Order** und wähle **Installieren** und **Aktivieren**. Du kannst auch die [Seite in den Community-Erweiterungen](https://obsidian.md/plugins?id=property-order) öffnen. Die folgende ZIP-Anleitung brauchst du nur für eine manuelle Installation.
+
+**Einen Namen anheften**
+
+Verwende in einer Notiz die Eigenschaft `status`. Hefte `status` unter **Einstellungen → Property Order → Namensvorschläge** an. Öffne **Eigenschaft hinzufügen** in einer zweiten Notiz, die dieses Feld noch nicht enthält. Der Name erscheint nun unter den ersten Vorschlägen. Das Anheften ändert nur das Menü.
+
+### Manuelle Installation
+
+Lade `property-order-<version>.zip` von der [neuesten Veröffentlichung](https://github.com/ZHYX91/obsidian-property-order/releases/latest) herunter und entpacke es nach `Vault/.obsidian/plugins/`. Das Archiv enthält den Ordner `property-order/` mit `main.js`, `manifest.json` und `styles.css`. Lade Obsidian neu und aktiviere Property Order unter den Community-Erweiterungen.
+
+### Aktualisieren
+
+Sichere und behalte `Vault/.obsidian/plugins/property-order/data.json`, sofern die Datei vorhanden ist. Ersetze nur `main.js`, `manifest.json` und `styles.css`. Lösche `data.json` nur, wenn du ausdrücklich alle Plugin-Einstellungen zurücksetzen möchtest.
+
 ## Vorschläge für Eigenschaftsnamen
 
 Finde häufig verwendete Namen leichter in Obsidians nativen Vorschlägen unter **Eigenschaft hinzufügen**.
@@ -18,7 +36,7 @@ Finde häufig verwendete Namen leichter in Obsidians nativen Vorschlägen unter 
 2. Hefte häufig verwendete Namen an, stelle selten benötigte ans Ende und blende unerwünschte Namen mit exakten Namen oder Platzhalterregeln aus.
 3. Wähle Nach Name, Zuletzt verwendet oder Notizen mit dieser Eigenschaft. Die optionale **Gruppierung nach Eigenschaftstyp** gruppiert normale Vorschläge nach Obsidian-Typ; angeheftete Namen bleiben vorn und ans Ende gesetzte Namen hinten.
 
-Hefte beispielsweise `status` und `owner` an und blende `legacy_code` aus. Öffne in einer Notiz **Eigenschaft hinzufügen**, um das Ergebnis zu sehen. Diese Regeln ordnen nur Namen, die Obsidian bereits anbietet. Das Anheften erzeugt keinen neuen Vorschlag und verschiebt kein Feld in der Notiz.
+Zum Testen eines Platzhalters trage `TQ_*` bei den ausgeblendeten Namen und `TQ_owner` unter **Regeln für Eigenschaftsnamen testen** ein. Dort siehst du die passende Regel. Der Name verschwindet aus den Vorschlägen. Vorhandene Eigenschaften in Notizen bleiben erhalten.
 
 Native Namensvorschläge vor dem Anwenden der Regeln:
 
@@ -60,20 +78,6 @@ Jedes abgeschlossene Umordnen oder Verschieben ist eine einzelne rückgängig zu
 
 **Aktuelles Format beibehalten ist der Standard.** Unter **Wertreihenfolge** kannst du Klammerlisten oder einen Eintrag pro Zeile wählen. Beim Wechsel zu Klammerlisten kannst du Kommentare oder Leerzeilen verlieren; behalte das aktuelle Format bei, wenn diese wichtig sind. Öffne **Formatbeispiele** neben **Listenformat nach dem Umordnen**, um die Optionen zu vergleichen.
 
-## Installation
-
-### Community-Erweiterungen (empfohlen)
-
-Öffne in Obsidian **Einstellungen → Community-Erweiterungen → Durchsuchen**, suche nach **Property Order** und wähle **Installieren** und **Aktivieren**. Du kannst auch die [Seite in den Community-Erweiterungen](https://obsidian.md/plugins?id=property-order) öffnen. Die folgende ZIP-Anleitung brauchst du nur für eine manuelle Installation.
-
-### Manuelle Installation
-
-Lade `property-order-<version>.zip` von der [neuesten Veröffentlichung](https://github.com/ZHYX91/obsidian-property-order/releases/latest) herunter und entpacke es nach `Vault/.obsidian/plugins/`. Das Archiv enthält den Ordner `property-order/` mit `main.js`, `manifest.json` und `styles.css`. Lade Obsidian neu und aktiviere Property Order unter den Community-Erweiterungen.
-
-### Aktualisieren
-
-Sichere und behalte `Vault/.obsidian/plugins/property-order/data.json`, sofern die Datei vorhanden ist. Ersetze nur `main.js`, `manifest.json` und `styles.css`. Lösche `data.json` nur, wenn du ausdrücklich alle Plugin-Einstellungen zurücksetzen möchtest.
-
 ## Einstellungsübersicht
 
 Alle unterstützten Obsidian-Versionen verwenden dieselben vier Registerkarten:
@@ -87,13 +91,11 @@ Alle unterstützten Obsidian-Versionen verwenden dieselben vier Registerkarten:
 
 **Eigenschaftsreihenfolge auf dieser Seite** ordnet nur die Eigenschaften in Regelkarten und im eigenen Editor. Sie ändert weder Felder in Notizen noch die Reihenfolge der Wertvorschläge.
 
-Oberfläche und README unterstützen Englisch, vereinfachtes und traditionelles Chinesisch, Deutsch, Französisch, Spanisch, brasilianisches Portugiesisch, Russisch, Japanisch, Koreanisch, Vietnamesisch und Arabisch.
-
 ## Kompatibilität und Einschränkungen
 
 - Das Ziehen von Werten unterstützt normale YAML-Eigenschaftszeilen auf oberster Ebene, die Obsidian als Textlisten darstellt. Nicht unterstützt werden ganze Dokumente als `{ ... }`-Mapping, Objektlisten, verschachtelte Listen, mehrzeilige Flow-Listen, Zeilenziehen im Quellmodus und Verschieben zwischen Dateien.
 - Leere oder skalare Werte können teilnehmen, wenn Obsidian ihre Eigenschaft als Liste erkennt. Einige Zeilen mit Typkonflikten funktionieren ebenfalls, wenn die einzelnen Werte eindeutig sind. Mehrdeutige Zeilen mit gemischten Werten werden vorsichtig behandelt und erlauben möglicherweise nur das Anhängen.
-- Der Tastaturbefehl benötigt ein sichtbares, unterstütztes Properties-Panel im aktiven Markdown-Bereich. Ändern sich Datei oder Werte bei geöffnetem Dialog, öffne den Befehl erneut. Wenn die Eigenschaftenansicht nicht mehr mit der Notiz übereinstimmt, öffne die Notiz erneut, bevor du einen weiteren Wert verschiebst. Wurden die Werte bereits geschrieben, die Eigenschaftenansicht aber nicht aktualisiert, verwende zuerst die Schaltfläche zum Aktualisieren in der Meldung.
+- Der Tastaturbefehl benötigt ein sichtbares, unterstütztes Properties-Panel im aktiven Markdown-Bereich. Ändern sich Datei oder Werte bei geöffnetem Dialog, öffne den Befehl erneut. Wurden die Werte gespeichert, zeigt das Panel aber noch die alte Reihenfolge, wähle in der Meldung **Eigenschaftenansicht aktualisieren**. Bleibt die Anzeige unverändert, öffne die Notiz erneut, bevor du einen weiteren Wert verschiebst.
 - Eigene Vorgaben erscheinen nur beim Bearbeiten von Werten in Properties. Ohne natives Vorschlagsfenster kann das Plugin sie neben dem Eingabefeld anzeigen. Kann es den Editor oder die native Vorschlagsoberfläche nicht sicher erkennen, bleiben normale Eingaben oder native Vorschläge verfügbar.
 - Vor der Speicheranfrage an Obsidian prüft die Wertreihenfolge das YAML. Nicht unterstützter oder widersprüchlicher Inhalt bleibt unverändert. Die Auswahl oder Bearbeitung einer Eigenschaft in Obsidian kann die Notiz verändern; reine Vorschlagseinstellungen tun dies nicht.
 
@@ -104,6 +106,8 @@ Property Order arbeitet lokal. Es benötigt kein Konto, lädt keine Notizinhalte
 Die Notizanzahl nutzt zwischengespeicherte Frontmatter-Metadaten, statt jeden Notiztext zu lesen. Der Verlauf zuletzt verwendeter Eigenschaftsnamen (höchstens 100 Namen) und bestätigte Wertauswahlzähler liegen nur im lokalen Speicher dieses Vaults auf dem aktuellen Gerät, getrennt von `data.json`. Sie werden nicht synchronisiert und lassen sich in den Einstellungen löschen. Überfahren, Durchsehen, Abbrechen und unbestätigte Bearbeitungen aktualisieren sie nicht.
 
 ## Entwicklung und Hilfe
+
+Unter **Allgemein** → **Hilfe und Support** öffnet **Benutzerhandbuch** die Anleitung in deiner Oberflächensprache. Mit **Problem melden** kannst du ein Problem melden.
 
 Verwende Node.js 24.19.0 und npm 11.17.0. Installiere die in `package-lock.json` festgehaltenen Abhängigkeitsversionen und führe anschließend alle Repository-Prüfungen aus:
 

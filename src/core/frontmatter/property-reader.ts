@@ -21,11 +21,20 @@ export function indexFrontmatterProperties(body: string) {
   }
   const keys = new Map<string, IndexedKey | null>();
   const root = lines.find((line) => !/^[ \t]*(?:#.*)?$/.test(line));
-  if (root !== undefined && !/^[&*!|>%]|^[-?](?:[ \t]|$)/.test(root) && parseTopLevelPropertyLine(root) !== null) {
+  if (root !== undefined && parseTopLevelPropertyLine(root) !== null) {
     for (const [index, line] of lines.entries()) {
+      // An explicit or decorated key can name an ordinary sibling. The text
+      // index cannot prove that any matching plain key has a unique owner.
+      if (/^[&*!]|^\?(?:[ \t]|$)/.test(line)) {
+        keys.clear();
+        break;
+      }
       const propertyLine = parseTopLevelPropertyLine(line);
       if (propertyLine !== null) {
-        keys.set(propertyLine.key, keys.has(propertyLine.key) ? null : { index, propertyLine });
+        // Implicit non-string keys still delimit neighboring values and can
+        // resolve to the same host property name as a quoted string key.
+        const location = propertyLine.isStringKey && !keys.has(propertyLine.key) ? { index, propertyLine } : null;
+        keys.set(propertyLine.key, location);
       }
     }
   }

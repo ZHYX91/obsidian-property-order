@@ -5,6 +5,9 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { getTranslation } from "../../src/shared/i18n";
+import { SUPPORTED_LOCALES } from "../../src/shared/locale-catalog";
+
 // @ts-expect-error The README checker is an executable JavaScript module.
 import { checkReadmeI18n } from "../../scripts/check-readme-i18n.mjs";
 
@@ -37,6 +40,29 @@ afterEach(async () => {
 describe("README marketplace link contract", () => {
   it("accepts the synchronized repository READMEs", () => {
     expect(checkReadmeI18n(fixtureRoot)).toEqual([]);
+  });
+
+  it("uses the live labels for the in-app guide and issue link in every language", async () => {
+    for (const { id } of SUPPORTED_LOCALES) {
+      const guide = id === "en" ? "README.md" : `docs/i18n/README.${id}.md`;
+      const markdown = await readFile(path.join(fixtureRoot, guide), "utf8");
+      const lines = markdown.split("\n");
+      const support = lines.find((line) => line.includes("**" + getTranslation(id, "settings.support.name") + "**"));
+      for (const key of ["settings.tab.general", "settings.support.guide", "settings.support.issue"] as const) {
+        expect(support, guide).toContain("**" + getTranslation(id, key) + "**");
+      }
+    }
+  });
+
+  it("keeps wildcard previews and the post-save refresh action discoverable in every guide", async () => {
+    for (const { id } of SUPPORTED_LOCALES) {
+      const guide = id === "en" ? "README.md" : `docs/i18n/README.${id}.md`;
+      const markdown = await readFile(path.join(fixtureRoot, guide), "utf8");
+      const example = markdown.split("\n\n").find((paragraph) => paragraph.includes("`TQ_owner`"));
+      expect(example, guide).toContain("`TQ_*`");
+      expect(example, guide).toContain(getTranslation(id, "settings.keyOrder.ruleDiagnostic.name"));
+      expect(markdown, guide).toContain(getTranslation(id, "notice.propertiesRefreshAction"));
+    }
   });
 
   it.each(["vi-VN", "ar"])("rejects supported UI language %s without its complete README", async (locale) => {

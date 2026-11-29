@@ -10,6 +10,22 @@ Control property suggestions and list values in Obsidian Properties.
 
 These are independent features. Property Order manages suggestion menus and list values; it does not rearrange the property fields themselves in a note. Requires Obsidian 1.12.7 or later, on desktop or mobile.
 
+## Installation
+
+### Community Plugins (recommended)
+
+In Obsidian, open **Settings → Community plugins → Browse**, search **Property Order**, then choose **Install** and **Enable**. You can also open its [Community Plugins page](https://obsidian.md/plugins?id=property-order).
+
+**Try pinning a name**
+
+Use a property named `status` in one note. In **Settings → Property Order → Key suggestions**, pin `status`. Open **Add property** in a second note that has no `status` field. Its name now appears among the first suggestions. Pinning it only changes the menu.
+
+### Manual installation and upgrades
+
+Download `property-order-<version>.zip` from the [latest release](https://github.com/ZHYX91/obsidian-property-order/releases/latest) and extract it into `Vault/.obsidian/plugins/`. It contains the `property-order/` directory with `main.js`, `manifest.json`, and `styles.css`. Reload Obsidian and enable Property Order under Community plugins.
+
+When upgrading manually, back up and preserve the existing `data.json`. Replace only `main.js`, `manifest.json`, and `styles.css`; delete `data.json` only when you explicitly want to reset all plugin preferences.
+
 ## Property name suggestions
 
 Make the property names you use easier to find in Obsidian's native **Add property** suggestions.
@@ -18,7 +34,7 @@ Make the property names you use easier to find in Obsidian's native **Add proper
 2. Pin frequently used names, place occasional names at the bottom, and hide unwanted names with exact names or wildcard rules.
 3. Choose Name, Recently used, or Note count sorting. Optional **property-type grouping** groups normal candidates by Obsidian type while keeping pinned names first and bottom names last.
 
-For example, pin `status` and `owner`, then hide `legacy_code`. Open **Add property** in a note to see the result. These rules organize the names Obsidian already offers; pinning a name does not create a new candidate or move a field in the note.
+To check a wildcard, add `TQ_*` to the hidden names and enter `TQ_owner` in **Test property name rules**. The matching rule hides this name from suggestions. Existing properties in notes are kept.
 
 Native suggestions, before applying these rules:
 
@@ -60,18 +76,6 @@ Each completed reorder or move is one undoable edit. Before starting an update, 
 
 **Preserve is the default list format.** You can choose bracket lists or one item per line in **Value order**. Switching to bracket-list format can discard comments or blank lines; keep Preserve when those matter. Expand **Format examples** beside **List format after reordering** to compare the options.
 
-## Installation
-
-### Community Plugins (recommended)
-
-In Obsidian, open **Settings → Community plugins → Browse**, search **Property Order**, then choose **Install** and **Enable**. You can also open its [Community Plugins page](https://obsidian.md/plugins?id=property-order).
-
-### Manual installation and upgrades
-
-Download `property-order-<version>.zip` from the [latest release](https://github.com/ZHYX91/obsidian-property-order/releases/latest) and extract it into `Vault/.obsidian/plugins/`. It contains the `property-order/` directory with `main.js`, `manifest.json`, and `styles.css`. Reload Obsidian and enable Property Order under Community plugins.
-
-When upgrading manually, back up and preserve the existing `data.json`. Replace only `main.js`, `manifest.json`, and `styles.css`; delete `data.json` only when you explicitly want to reset all plugin preferences.
-
 ## Settings reference
 
 All supported Obsidian versions use the same four tabs:
@@ -85,13 +89,11 @@ All supported Obsidian versions use the same four tabs:
 
 **Property order in these settings** only arranges the properties inside rule cards and the custom editor. It does not change fields in notes or the order of value suggestions.
 
-The interface and README support English, Simplified Chinese, Traditional Chinese, German, French, Spanish, Brazilian Portuguese, Russian, Japanese, Korean, Vietnamese, and Arabic.
-
 ## Compatibility and limitations
 
 - Value dragging supports ordinary top-level YAML property lines that Obsidian displays as text lists. Whole-document `{ ... }` mappings, object lists, nested lists, multiline flow sequences, source-mode line dragging, and cross-file moves are not supported.
 - Empty or scalar values can participate when Obsidian identifies their property as a list. Some type-mismatch rows also work when individual values are clear. Ambiguous mixed-value rows are handled conservatively and may only accept an appended value.
-- The keyboard command needs a visible, supported Properties panel in the active Markdown pane. If the file or values change while the dialog is open, reopen the command. If Properties and the note are out of sync, reopen the note before moving another value. If the values were written but Properties did not refresh, use **Refresh Properties** first.
+- The keyboard command needs a visible, supported Properties panel in the active Markdown pane. If the file or values change while the dialog is open, reopen the command. If the values have been saved but the panel is stale, choose **Refresh Properties** in the notice. If it still shows the old order, reopen the note before moving another value.
 - Preset candidates appear only while editing values in Properties. If no native suggestion popup is available, the plugin may show presets beside the input. If it cannot identify the editor or native suggestion UI safely, normal typing or native suggestions remain available.
 - Value ordering checks the YAML before asking Obsidian to save. Unsupported or conflicting content is left unchanged. Selecting or editing a property in Obsidian can change the note; configuring suggestions alone does not.
 
@@ -102,6 +104,8 @@ Property Order works locally. It requires no account, uploads no note content, a
 Note count uses cached frontmatter metadata rather than reading every note body. Recent property-name history (at most 100 names) and confirmed value-selection counts live only in this Vault's local storage on the current device, separately from `data.json`. They are not synced and can be cleared from settings. Hovering, browsing, cancelling, and unconfirmed edits do not update them.
 
 ## Development and support
+
+In **General** → **Help and support**, choose **User guide** for the guide in your interface language or **Report an issue** to report a problem.
 
 Use Node.js 24.19.0 and npm 11.17.0. Install the recorded dependencies and run the repository checks:
 

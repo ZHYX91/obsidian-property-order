@@ -10,6 +10,24 @@ Quản lý gợi ý và giá trị danh sách trong bảng Thuộc tính của O
 
 Đây là các tính năng độc lập. Property Order quản lý gợi ý và giá trị danh sách; không sắp xếp lại các trường thuộc tính trong ghi chú. Yêu cầu Obsidian 1.12.7 trở lên, trên máy tính hoặc thiết bị di động.
 
+## Cài đặt
+
+### Qua plugin cộng đồng (khuyến nghị)
+
+Trong Obsidian, mở **Cài đặt → Plugin cộng đồng → Duyệt**, tìm **Property Order**, rồi chọn **Cài đặt** và **Bật**. Bạn cũng có thể mở [trang Plugin cộng đồng](https://obsidian.md/plugins?id=property-order) của plugin. Chỉ dùng hướng dẫn ZIP bên dưới nếu cần cài đặt thủ công.
+
+**Ghim thử một tên**
+
+Dùng thuộc tính có tên `status` trong một ghi chú rồi ghim tên đó ở **Cài đặt → Property Order → Gợi ý tên thuộc tính**. Mở **Thêm thuộc tính** trong một ghi chú khác chưa có trường này. Tên sẽ xuất hiện ở đầu danh sách gợi ý. Thao tác ghim chỉ thay đổi vị trí trong trình đơn.
+
+### Cài đặt thủ công
+
+Tải `property-order-<version>.zip` từ [bản phát hành mới nhất](https://github.com/ZHYX91/obsidian-property-order/releases/latest) và giải nén vào `Vault/.obsidian/plugins/`. Tệp nén chứa thư mục `property-order/` với `main.js`, `manifest.json` và `styles.css`. Tải lại Obsidian, rồi bật Property Order trong phần Plugin cộng đồng.
+
+### Nâng cấp
+
+Nếu có `Vault/.obsidian/plugins/property-order/data.json`, hãy sao lưu và giữ lại tệp này. Chỉ thay thế `main.js`, `manifest.json` và `styles.css`. Chỉ xóa `data.json` khi bạn thực sự muốn đặt lại toàn bộ tùy chọn của plugin.
+
 ## Gợi ý tên thuộc tính
 
 Giúp bạn dễ tìm các tên thường dùng trong gợi ý **Thêm thuộc tính** gốc của Obsidian.
@@ -18,7 +36,7 @@ Giúp bạn dễ tìm các tên thường dùng trong gợi ý **Thêm thuộc t
 2. Ghim các tên thường dùng ở đầu, đặt tên ít dùng ở cuối và ẩn tên không cần thiết bằng tên chính xác hoặc quy tắc ký tự đại diện.
 3. Chọn sắp xếp theo tên, dùng gần đây hoặc số ghi chú. Tùy chọn **Nhóm gợi ý theo kiểu thuộc tính** nhóm các gợi ý thông thường theo kiểu Obsidian, đồng thời giữ tên được ghim ở đầu và tên đặt ở cuối đúng vị trí.
 
-Ví dụ, ghim `status` và `owner`, rồi ẩn `legacy_code`. Mở **Thêm thuộc tính** trong một ghi chú để xem kết quả. Các quy tắc này chỉ tổ chức những tên Obsidian đã cung cấp; ghim tên không tạo gợi ý mới hay di chuyển trường trong ghi chú.
+Để thử ký tự đại diện, thêm `TQ_*` vào danh sách tên ẩn rồi nhập `TQ_owner` vào **Kiểm tra quy tắc tên thuộc tính**. Bạn sẽ thấy quy tắc nào ẩn tên này khỏi danh sách gợi ý. Các thuộc tính đã có trong ghi chú vẫn được giữ lại.
 
 Gợi ý tên thuộc tính gốc trước khi áp dụng quy tắc:
 
@@ -60,20 +78,6 @@ Mỗi lần đổi thứ tự hay di chuyển hoàn tất là một chỉnh sử
 
 **Mặc định giữ nguyên định dạng danh sách.** Bạn có thể chọn danh sách trong ngoặc vuông hoặc mỗi mục một dòng trong **Thứ tự giá trị**. Chuyển sang ngoặc vuông có thể làm mất chú thích hoặc dòng trống; hãy giữ nguyên định dạng nếu cần giữ chúng. Mở **Ví dụ định dạng** bên cạnh **Định dạng danh sách sau khi sắp xếp** để so sánh các lựa chọn.
 
-## Cài đặt
-
-### Qua plugin cộng đồng (khuyến nghị)
-
-Trong Obsidian, mở **Cài đặt → Plugin cộng đồng → Duyệt**, tìm **Property Order**, rồi chọn **Cài đặt** và **Bật**. Bạn cũng có thể mở [trang Plugin cộng đồng](https://obsidian.md/plugins?id=property-order) của plugin. Chỉ dùng hướng dẫn ZIP bên dưới nếu cần cài đặt thủ công.
-
-### Cài đặt thủ công
-
-Tải `property-order-<version>.zip` từ [bản phát hành mới nhất](https://github.com/ZHYX91/obsidian-property-order/releases/latest) và giải nén vào `Vault/.obsidian/plugins/`. Tệp nén chứa thư mục `property-order/` với `main.js`, `manifest.json` và `styles.css`. Tải lại Obsidian, rồi bật Property Order trong phần Plugin cộng đồng.
-
-### Nâng cấp
-
-Nếu có `Vault/.obsidian/plugins/property-order/data.json`, hãy sao lưu và giữ lại tệp này. Chỉ thay thế `main.js`, `manifest.json` và `styles.css`. Chỉ xóa `data.json` khi bạn thực sự muốn đặt lại toàn bộ tùy chọn của plugin.
-
 ## Tham khảo cài đặt
 
 Mọi phiên bản Obsidian được hỗ trợ đều sử dụng cùng bốn thẻ:
@@ -87,13 +91,11 @@ Mọi phiên bản Obsidian được hỗ trợ đều sử dụng cùng bốn t
 
 **Thứ tự thuộc tính trên trang cài đặt này** chỉ sắp xếp các thuộc tính trong thẻ quy tắc và trình chỉnh sửa tùy chỉnh. Nó không thay đổi các trường trong ghi chú hoặc thứ tự gợi ý giá trị.
 
-Giao diện và README hỗ trợ tiếng Anh, Trung giản thể, Trung phồn thể, Đức, Pháp, Tây Ban Nha, Bồ Đào Nha (Brazil), Nga, Nhật, Hàn, Việt và Ả Rập.
-
 ## Khả năng tương thích và giới hạn
 
 - Kéo giá trị hỗ trợ các dòng thuộc tính YAML cấp cao nhất thông thường được Obsidian hiển thị dưới dạng danh sách văn bản. Không hỗ trợ ánh xạ toàn tài liệu trong `{ ... }`, danh sách đối tượng, danh sách lồng nhau, danh sách trong ngoặc trải trên nhiều dòng, kéo dòng ở chế độ nguồn hoặc chuyển giữa các tệp.
 - Giá trị rỗng hay đơn có thể tham gia nếu Obsidian nhận diện thuộc tính là danh sách. Một số hàng không khớp kiểu cũng hoạt động nếu từng giá trị được phân biệt rõ. Hàng chứa giá trị hỗn hợp mơ hồ được xử lý thận trọng và có thể chỉ nhận giá trị thêm vào cuối.
-- Lệnh bàn phím cần bảng Thuộc tính hiển thị và được hỗ trợ trong ngăn Markdown đang hoạt động. Nếu tệp hay giá trị thay đổi khi hộp thoại đang mở, hãy mở lại lệnh. Nếu bảng Thuộc tính không còn khớp với nội dung ghi chú, hãy mở lại ghi chú trước khi di chuyển giá trị khác. Nếu giá trị đã được ghi nhưng bảng Thuộc tính chưa cập nhật, trước tiên hãy dùng nút làm mới trong thông báo.
+- Lệnh bàn phím cần bảng Thuộc tính hiển thị và được hỗ trợ trong ngăn Markdown đang hoạt động. Nếu tệp hay giá trị thay đổi khi hộp thoại đang mở, hãy mở lại lệnh. Nếu các giá trị đã được lưu nhưng bảng vẫn hiển thị thứ tự cũ, hãy chọn **Làm mới phần Thuộc tính** trong thông báo. Nếu thứ tự vẫn chưa cập nhật, hãy mở lại ghi chú trước khi di chuyển giá trị khác.
 - Giá trị định sẵn chỉ xuất hiện khi chỉnh sửa giá trị trong bảng Thuộc tính. Nếu không có cửa sổ gợi ý gốc, plugin có thể hiển thị chúng cạnh ô nhập. Nếu không nhận diện an toàn được trình soạn thảo hay giao diện gợi ý gốc, bạn vẫn có thể nhập bình thường hoặc dùng gợi ý gốc.
 - Tính năng đổi thứ tự kiểm tra YAML trước khi yêu cầu Obsidian lưu. Nội dung không được hỗ trợ hoặc có xung đột được giữ nguyên. Chọn hay chỉnh sửa thuộc tính trong Obsidian có thể thay đổi ghi chú; chỉ cấu hình gợi ý thì không.
 
@@ -104,6 +106,8 @@ Property Order hoạt động cục bộ. Không cần tài khoản, không tả
 Số ghi chú dùng siêu dữ liệu frontmatter trong bộ nhớ đệm thay vì đọc nội dung từng ghi chú. Lịch sử tên thuộc tính gần đây (tối đa 100 tên) và số lần chọn giá trị đã xác nhận chỉ nằm trong bộ nhớ cục bộ của Vault trên thiết bị hiện tại, tách biệt với `data.json`. Chúng không được đồng bộ và có thể xóa từ cài đặt. Rê chuột, duyệt, hủy và các chỉnh sửa chưa được xác nhận không cập nhật chúng.
 
 ## Phát triển và hỗ trợ
+
+Trong **Chung** → **Trợ giúp và hỗ trợ**, chọn **Hướng dẫn sử dụng** để đọc hướng dẫn bằng ngôn ngữ giao diện hoặc chọn **Báo cáo sự cố** để báo lỗi.
 
 Dùng Node.js 24.19.0 và npm 11.17.0. Cài các phiên bản thư viện được ghi trong `package-lock.json`, rồi chạy toàn bộ kiểm tra của kho mã:
 

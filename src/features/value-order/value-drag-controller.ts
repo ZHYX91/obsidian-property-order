@@ -3,6 +3,7 @@ import {
   Platform,
   type Editor,
   type EventRef,
+  type MarkdownView,
   type Plugin,
 } from "obsidian";
 
@@ -37,6 +38,8 @@ import { getCachedFrontmatterStorageKinds } from "../../obsidian/metadata";
 import {
   isCurrentFileIdentity,
   resolvePaneFileContext,
+  siblingViewsShowContent,
+  viewShowsContent,
 } from "../../obsidian/pane-context";
 import {
   announceDragStatus,
@@ -192,8 +195,9 @@ export class PropertyValueOrderController {
   prepareKeyboardReorder(paneElement: HTMLElement): KeyboardReorderDraft | null {
     if (!this.initialized || this.editSession !== null) return null;
     const pane = resolvePaneFileContext(this.plugin, paneElement);
-    const expectedContent = pane === null ? null : this.readExpectedContent(pane.editor);
+    const expectedContent = pane === null ? null : this.readExpectedContent(pane.editor, pane.view);
     if (pane === null || expectedContent === null) return null;
+    const paneMode = pane.view.getMode();
     const read = createTextListReader(expectedContent);
     const choices = new Map(getVisiblePropertyListContexts(pane.container).flatMap((context) => {
       const aligned = alignPropertyList(context, read(context.propertyKey));
@@ -223,11 +227,12 @@ export class PropertyValueOrderController {
         this.keyboardDraft = null;
         const currentPane = resolvePaneFileContext(this.plugin, pane.container);
         if (currentPane?.file !== pane.file || currentPane.view !== pane.view ||
-            currentPane.editor !== pane.editor || !isCurrentFileIdentity(this.plugin, pane.file, originalPath)) {
+            currentPane.editor !== pane.editor || pane.view.getMode() !== paneMode ||
+            !isCurrentFileIdentity(this.plugin, pane.file, originalPath)) {
           new Notice(this.t("notice.activeFileChanged"));
           return false;
         }
-        if (this.readExpectedContent(pane.editor) !== expectedContent || this.editSession !== null) {
+        if (this.readExpectedContent(pane.editor, pane.view) !== expectedContent || this.editSession !== null) {
           new Notice(this.t("notice.contentChanged"));
           return false;
         }
@@ -265,6 +270,7 @@ export class PropertyValueOrderController {
           focusIntentGeneration: this.userFocusIntentGeneration,
           generation,
           paneContainer: pane.container,
+          paneMode,
           paneView: pane.view,
           restoreEditorFocus: false,
         };
@@ -888,7 +894,7 @@ export class PropertyValueOrderController {
     const document = pill.ownerDocument;
     if (!this.isRowCurrent({ paneContainer: pane.container, document }, context)) return null;
 
-    const expectedContent = this.readExpectedContent(pane.editor);
+    const expectedContent = this.readExpectedContent(pane.editor, pane.view);
     const property = expectedContent === null
       ? null
       : getFrontmatterTextListProperty(expectedContent, context.propertyKey);
@@ -897,6 +903,7 @@ export class PropertyValueOrderController {
       file: pane.file,
       originalPath: pane.file.path,
       paneView: pane.view,
+      paneMode: pane.view.getMode(),
       paneContainer: pane.container,
       editor: pane.editor,
       document,
@@ -922,7 +929,7 @@ export class PropertyValueOrderController {
     if (!source.alignedAtSelection || !alignPropertyList(source.context, source.property)?.canSource) {
       return "notice.propertiesOutOfSync";
     }
-    const current = this.readExpectedContent(source.editor);
+    const current = this.readExpectedContent(source.editor, source.paneView);
     if (current === null) return "notice.contentChanged";
     if (current !== source.expectedContent &&
         !haveSameTextListValues(source.property, getFrontmatterTextListProperty(current, source.context.propertyKey))) {
@@ -995,9 +1002,10 @@ export class PropertyValueOrderController {
     return true;
   }
 
-  private readExpectedContent(editor: Editor): string | null {
+  private readExpectedContent(editor: Editor, view: MarkdownView): string | null {
     try {
-      return editor.getValue();
+      const content = editor.getValue();
+      return viewShowsContent(view, content) ? content : null;
     } catch {
       return null;
     }
@@ -1196,6 +1204,9 @@ export class PropertyValueOrderController {
       const writebackResult = await writePropertyValueDrop({
         canFinalize: () => this.isOriginalDocumentActive(dragState),
         canWrite: () => this.isEditReadyForWrite(dragState, target),
+        peersShowContent: (original, committed) => siblingViewsShowContent(
+          this.plugin, dragState.paneView, dragState.file, original, committed,
+        ),
         editor: dragState.editor,
         expectedContent: dragState.expectedContent,
         sourceContext: dragState.context,
@@ -1338,6 +1349,7 @@ export class PropertyValueOrderController {
       currentPaneContext?.view === dragState.paneView &&
       currentPaneContext?.editor === dragState.editor &&
       currentPaneContext.file === dragState.file &&
+      currentPaneContext.view.getMode() === dragState.paneMode &&
       isCurrentFileIdentity(this.plugin, dragState.file, dragState.originalPath)
     );
   }
@@ -1357,7 +1369,7 @@ export class PropertyValueOrderController {
       return false;
     }
 
-    const currentContent = this.readExpectedContent(dragState.editor);
+    const currentContent = this.readExpectedContent(dragState.editor, dragState.paneView);
 
     return (
       currentContent != null &&

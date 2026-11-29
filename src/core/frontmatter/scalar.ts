@@ -56,10 +56,6 @@ export function trimEndYamlSeparationWhitespace(raw: string): string {
   return raw.replace(/[ \t]+$/g, "");
 }
 
-export function parseScalarValue(raw: string): string {
-  return parseScalar(raw).value;
-}
-
 export function parseScalar(raw: string): FrontmatterScalar {
   const trimmed = trimYamlSeparationWhitespace(raw);
 
