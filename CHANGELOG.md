@@ -5,8 +5,12 @@ corresponding release, source tag, comparison, or candidate pull request.
 
 ## [Unreleased]
 
-- On touchscreens, the scroll arrows for overflowing settings tabs have a 44 × 44 pixel touch target.
-- Stop value reordering if another pane shows different text for the same note. Preserve newer visible edits and stop automatic saving if the pane switches modes during the change.
+## [0.12.6]
+
+- On touchscreens, the scroll arrows for overflowing settings tabs have a 44 × 44 pixel touch target. Modified tab-navigation shortcuts stay with Obsidian.
+- Protect existing note text when a reorder encounters an out-of-date pane or a changed view mode. A successful reorder remains one undoable edit.
+- Reject a reorder when a property changes into a scalar document, another YAML key, or an ambiguous key. Quote a property name that YAML would otherwise interpret as a number, Boolean, or null.
+- Add a first-use example, wildcard-rule preview, and recovery instructions in all supported languages.
 
 ## [0.12.5]
 
@@ -433,7 +437,8 @@ corresponding release, source tag, comparison, or candidate pull request.
 
 - Established the initial Property Order release baseline.
 
-[Unreleased]: https://github.com/ZHYX91/obsidian-property-order/compare/0.12.5...HEAD
+[Unreleased]: https://github.com/ZHYX91/obsidian-property-order/compare/0.12.6...HEAD
+[0.12.6]: https://github.com/ZHYX91/obsidian-property-order/compare/0.12.5...0.12.6
 [0.12.5]: https://github.com/ZHYX91/obsidian-property-order/compare/0.12.4...0.12.5
 [0.12.4]: https://github.com/ZHYX91/obsidian-property-order/compare/0.12.3...0.12.4
 [0.12.3]: https://github.com/ZHYX91/obsidian-property-order/compare/0.12.2...0.12.3
