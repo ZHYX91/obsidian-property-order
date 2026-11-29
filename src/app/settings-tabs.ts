@@ -61,6 +61,7 @@ export function createSettingsTabLayout(
     buttonEl.tabIndex = isActive ? 0 : -1;
     buttonEl.addEventListener("click", () => selectTab(tab.id, activeTab, buttonEl, onSelect));
     buttonEl.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const targetIndex = getKeyboardTargetIndex(
         event.key,
         index,
