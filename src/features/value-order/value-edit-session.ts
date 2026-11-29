@@ -10,6 +10,7 @@ export interface ValueEditSource {
   originalPath: string;
   generation: number;
   paneContainer: HTMLElement;
+  paneMode: ReturnType<MarkdownView["getMode"]>;
   paneView: MarkdownView;
   context: PropertyPillContext;
 }

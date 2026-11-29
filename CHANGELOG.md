@@ -6,6 +6,7 @@ corresponding release, source tag, comparison, or candidate pull request.
 ## [Unreleased]
 
 - On touchscreens, the scroll arrows for overflowing settings tabs have a 44 × 44 pixel touch target.
+- Stop value reordering if another pane shows different text for the same note. Preserve newer visible edits and stop automatic saving if the pane switches modes during the change.
 
 ## [0.12.5]
 

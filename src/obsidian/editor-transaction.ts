@@ -14,6 +14,7 @@ export type EditorTransactionCommitResult =
 
 interface EditorTransactionCommitOptions {
   canFinalize?: () => boolean;
+  peersShowContent?: (original: string, committed?: string) => boolean;
   changes: readonly EditorChange[];
   editor: Editor;
   expectedContent: string;
@@ -33,11 +34,13 @@ interface EditorTransactionCommitOptions {
 export async function commitHiddenFrontmatterEditorTransaction(
   options: EditorTransactionCommitOptions,
 ): Promise<EditorTransactionCommitResult> {
+  const originalMode = options.view.getMode();
   if (!canFinalizeTransaction(options.canFinalize)) {
     return { status: "aborted", actualContent: options.editor.getValue() };
   }
 
-  if (!viewShowsContent(options.view, options.originalContent)) return { status: "conflict" };
+  if (!viewShowsContent(options.view, options.originalContent)
+    || options.peersShowContent?.(options.originalContent) === false) return { status: "conflict" };
 
   let transactionThrew = false;
 
@@ -56,11 +59,12 @@ export async function commitHiddenFrontmatterEditorTransaction(
   const actualContent = options.editor.getValue();
 
   if (actualContent === options.expectedContent) {
-    if (!canFinalizeTransaction(options.canFinalize)) {
+    if (options.view.getMode() !== originalMode || !canFinalizeTransaction(options.canFinalize)) {
       return { status: "persistence-failed", actualContent };
     }
 
-    if (!viewShowsContent(options.view, actualContent, options.originalContent)) {
+    if (!viewShowsContent(options.view, actualContent, options.originalContent)
+      || options.peersShowContent?.(options.originalContent, actualContent) === false) {
       return { status: "diverged", actualContent };
     }
 
@@ -76,8 +80,11 @@ export async function commitHiddenFrontmatterEditorTransaction(
       return { status: "diverged", actualContent: reloadedContent };
     }
 
-    if (!canFinalizeTransaction(options.canFinalize)) {
+    if (options.view.getMode() !== originalMode || !canFinalizeTransaction(options.canFinalize)) {
       return { status: "persistence-failed", actualContent: reloadedContent };
+    }
+    if (options.peersShowContent?.(options.originalContent, reloadedContent) === false) {
+      return { status: "diverged", actualContent: reloadedContent };
     }
 
     try {

@@ -20,6 +20,7 @@ function writeTestPropertyValueDrop(
 ): ReturnType<typeof writePropertyValueDrop> {
   const view = Object.assign({
     containerEl: document.createElement("div"),
+    getMode: () => "source",
     getViewData: () => options.editor.getValue(),
     requestSave: vi.fn(),
     setViewData: vi.fn(),

@@ -9,6 +9,7 @@ import {
   type EditorTransaction,
   type Plugin,
   type TFile,
+  type WorkspaceLeaf,
 } from "obsidian";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -305,6 +306,7 @@ function createHarness(): ControllerHarness {
     contentEl: pane,
     editor: editor.instance,
     file,
+    getMode: () => "source",
     getViewData: () => editor.getContent(),
     requestSave: vi.fn(),
     setViewData: vi.fn((nextContent: string) => {
@@ -3342,6 +3344,35 @@ describe("PropertyValueOrderController", () => {
     expect(harness.editor.transaction).not.toHaveBeenCalled();
     harness.cleanup();
   });
+
+  it.each(["before this transaction", "while this transaction settles", "host propagation"] as const)(
+    "checks a second pane for the same note %s", async (stage) => {
+      const harness = createHarness();
+      const original = harness.editor.getContent();
+      const newer = original + "\nAnother pane's edit";
+      let peerContent = stage === "before this transaction" ? newer : original;
+      const peer = {
+        view: Object.assign(new MarkdownView({} as never), { file: harness.file, getViewData: () => peerContent }),
+      } as unknown as WorkspaceLeaf;
+      const workspace = harness.plugin.app.workspace;
+      const iterate = workspace.iterateAllLeaves;
+      vi.spyOn(workspace, "iterateAllLeaves").mockImplementation((callback) => {
+        iterate.call(workspace, callback);
+        callback(peer);
+      });
+      const draft = harness.controller.prepareKeyboardReorder(harness.leaf.containerEl);
+      expect(draft).not.toBeNull();
+      const submitted = draft?.submit({ action: "down", sourceProperty: "flow", sourceIndex: 0 });
+      if (stage === "while this transaction settles") peerContent = newer;
+
+      expect(await submitted).toBe(stage === "host propagation");
+      expect(harness.editor.transaction).toHaveBeenCalledTimes(stage === "before this transaction" ? 0 : 1);
+      expect(harness.leaf.view.setViewData).toHaveBeenCalledTimes(stage === "host propagation" ? 1 : 0);
+      expect(harness.leaf.view.requestSave).toHaveBeenCalledTimes(stage === "host propagation" ? 1 : 0);
+      expect(peerContent).toBe(stage === "host propagation" ? original : newer);
+      harness.cleanup();
+    },
+  );
 
   it("rejects a dragged value changed in the editor before release", async () => {
     const raf = installRafHarness();

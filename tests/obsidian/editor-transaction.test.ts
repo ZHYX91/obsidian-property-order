@@ -66,6 +66,7 @@ describe("hidden-frontmatter editor transactions", () => {
   it("reorders a reading view that still shows the captured document", async () => {
     const editorHarness = createEditorHarness(originalContent, "accept-set");
     const viewHarness = createViewHarness(editorHarness.getContent);
+    viewHarness.view.getMode = () => "preview";
     let visible = originalContent;
     viewHarness.getViewData.mockImplementation(() => visible);
     viewHarness.setViewData.mockImplementation((value: string) => { visible = value; });
@@ -77,6 +78,28 @@ describe("hidden-frontmatter editor transactions", () => {
     expect(visible).toBe("AAxyBBzzCC");
     expect(viewHarness.requestSave).toHaveBeenCalledOnce();
   });
+
+  it.each(["while the editor settles", "while Properties reload"] as const)(
+    "does not persist through the old editor after a mode switch %s", async (stage) => {
+      const editorHarness = createEditorHarness(originalContent, "accept-set");
+      const viewHarness = createViewHarness(editorHarness.getContent);
+      let mode: ReturnType<MarkdownView["getMode"]> = "source";
+      viewHarness.view.getMode = () => mode;
+      if (stage === "while Properties reload") viewHarness.setViewData.mockImplementation(() => { mode = "preview"; });
+
+      const pending = commitHiddenFrontmatterEditorTransaction({
+        changes: twoChanges, editor: editorHarness.editor, expectedContent: "AAxyBBzzCC",
+        originalContent, view: viewHarness.view,
+      });
+      if (stage === "while the editor settles") mode = "preview";
+
+      expect((await pending).status).toBe("persistence-failed");
+      expect(editorHarness.getContent()).toBe("AAxyBBzzCC");
+      expect(editorHarness.transactions).toHaveLength(1);
+      expect(viewHarness.setViewData).toHaveBeenCalledTimes(stage === "while Properties reload" ? 1 : 0);
+      expect(viewHarness.requestSave).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     {
@@ -389,6 +412,7 @@ function createViewHarness(
   const setViewData = vi.fn((_content: string, _clear: boolean) => undefined);
   const view = {
     containerEl: document.createElement("div"),
+    getMode: () => "source",
     getViewData,
     requestSave,
     setViewData,
