@@ -4,6 +4,30 @@ import {
   getFrontmatterListPropertyValues,
   reorderFrontmatterListProperty,
 } from "../../src/core/frontmatter";
+import { expectFrontmatterPropertyChanges } from "../helpers/frontmatter-oracle";
+
+it.each([
+  { format: "preserve", normalizeAsTextList: false, item: "  -", value: null },
+  { format: "block", normalizeAsTextList: false, item: "  - null", value: null },
+  { format: "block", normalizeAsTextList: true, item: '  - ""', value: "" },
+] as const)("reorders a bare block item using $format format ($normalizeAsTextList text normalization)", ({
+  format,
+  normalizeAsTextList,
+  item,
+  value,
+}) => {
+  const input = "---\nitems: # list\n  -\n  - alpha # keep\nneighbor: retained\n---\nBody\n";
+  const output = reorderFrontmatterListProperty(input, {
+    propertyKey: "items",
+    sourceIndex: 0,
+    targetSlot: 2,
+    writebackFormat: format,
+    normalizeAsTextList,
+  });
+
+  expect(output).toBe(`---\nitems: # list\n  - alpha # keep\n${item}\nneighbor: retained\n---\nBody\n`);
+  expectFrontmatterPropertyChanges(input, output ?? "", { items: ["alpha", value] });
+});
 
 describe("reorderFrontmatterListProperty preserve mode", () => {
   it("reorders block list items while preserving original item style", () => {
