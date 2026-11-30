@@ -4,7 +4,6 @@ import {
   parseScalar,
   renderInlineComment,
   serializeNormalizedScalar,
-  trimEndYamlSeparationWhitespace,
   trimYamlSeparationWhitespace,
 } from "./scalar";
 import type { FrontmatterScalar, ListItemToken, PropertyItem } from "./types";
@@ -16,25 +15,25 @@ export function parseFlowSequence(rawSequence: string): ListItemToken[] | null {
 
   const inner = rawSequence.slice(1, -1);
   const items: ListItemToken[] = [];
-  let buffer = "";
+  let itemStart = 0;
+  let firstContent = -1;
   let inSingleQuote = false;
   let inDoubleQuote = false;
 
   for (let index = 0; index < inner.length; index += 1) {
     const character = inner[index];
     const nextCharacter = inner[index + 1] ?? "";
+    if (firstContent === -1 && character !== " " && character !== "\t") firstContent = index;
 
     if (character === "'" && !inDoubleQuote) {
       if (inSingleQuote && nextCharacter === "'") {
-        buffer += "''";
         index += 1;
         continue;
       }
 
-      if (inSingleQuote || trimEndYamlSeparationWhitespace(buffer).length === 0) {
+      if (inSingleQuote || index === firstContent) {
         inSingleQuote = !inSingleQuote;
       }
-      buffer += character;
       continue;
     }
 
@@ -47,11 +46,10 @@ export function parseFlowSequence(rawSequence: string): ListItemToken[] | null {
         cursor -= 1;
       }
 
-      if (!escaping && (inDoubleQuote || trimEndYamlSeparationWhitespace(buffer).length === 0)) {
+      if (!escaping && (inDoubleQuote || index === firstContent)) {
         inDoubleQuote = !inDoubleQuote;
       }
 
-      buffer += character;
       continue;
     }
 
@@ -60,7 +58,7 @@ export function parseFlowSequence(rawSequence: string): ListItemToken[] | null {
     }
 
     if (character === "," && !inSingleQuote && !inDoubleQuote) {
-      const raw = trimYamlSeparationWhitespace(buffer);
+      const raw = trimYamlSeparationWhitespace(inner.slice(itemStart, index));
 
       if (raw.length === 0) {
         return null;
@@ -71,18 +69,16 @@ export function parseFlowSequence(rawSequence: string): ListItemToken[] | null {
       }
 
       items.push({ raw, scalar: parseScalar(raw) });
-      buffer = "";
-      continue;
+      itemStart = index + 1;
+      firstContent = -1;
     }
-
-    buffer += character;
   }
 
   if (inSingleQuote || inDoubleQuote) {
     return null;
   }
 
-  const finalItem = trimYamlSeparationWhitespace(buffer);
+  const finalItem = trimYamlSeparationWhitespace(inner.slice(itemStart));
 
   if (finalItem.length > 0) {
     if (!isSupportedScalarToken(finalItem)) {
