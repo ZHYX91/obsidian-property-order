@@ -3,10 +3,31 @@ import { describe, expect, it } from "vitest";
 import {
   getFrontmatterListPropertyValues,
   moveFrontmatterListPropertyValue,
+  planFrontmatterListPropertyMove,
 } from "../../src/core/frontmatter";
 import { expectFrontmatterPropertyChanges } from "../helpers/frontmatter-oracle";
 
 describe("moveFrontmatterListPropertyValue", () => {
+  it("inserts a flow item into a block list that starts with a bare dash", () => {
+    const source = "source: [alpha, beta] # source";
+    const target = "target: # target\n  -\n  - existing # keep\n";
+    const input = `---\n${source}\nneighbor: retained\n${target}---\nBody\n`;
+    const plan = planFrontmatterListPropertyMove(input, {
+      sourcePropertyKey: "source",
+      targetPropertyKey: "target",
+      sourceIndex: 0,
+      targetSlot: 2,
+      writebackFormat: "preserve",
+    });
+
+    expect(plan?.changes.map((change) => input.slice(change.fromOffset, change.toOffset))).toEqual([source, target]);
+    expect(plan?.content).toBe(`---\nsource: [beta] # source\nneighbor: retained\n${target}  - alpha\n---\nBody\n`);
+    expectFrontmatterPropertyChanges(input, plan?.content ?? "", {
+      source: ["beta"],
+      target: [null, "existing", "alpha"],
+    });
+  });
+
   it("keeps standalone comments when a move empties a block source and fills an empty target", () => {
     const input = "---\nsource:\n  - a\n# Available reviewers\ntarget:\n# Review date\ndate: tomorrow\n---\nBody";
     const result = moveFrontmatterListPropertyValue(input, {

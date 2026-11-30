@@ -194,6 +194,6 @@ function getBlockInsertionStyle(property: BlockRenderContext): {
 } {
   return {
     lineIndent: property.items[0]?.lineIndent ?? "  ",
-    dashSpace: property.items[0]?.dashSpace ?? " ",
+    dashSpace: property.items[0]?.dashSpace || " ",
   };
 }
