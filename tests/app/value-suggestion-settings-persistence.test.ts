@@ -452,6 +452,7 @@ async function createHarness(
       getMarkdownFiles: vi.fn(() => []),
     },
     workspace: {
+      containerEl: document.createElement("div"),
       iterateAllLeaves: vi.fn(),
     },
   } as unknown as App;

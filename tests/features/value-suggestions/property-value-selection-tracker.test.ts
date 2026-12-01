@@ -79,6 +79,7 @@ function createMultiPanePlugin(
         getFileCache: vi.fn(() => getCache()),
       },
       workspace: {
+        containerEl: document.createElement("div"),
         iterateAllLeaves: vi.fn((callback: (leaf: unknown) => void) => leaves.forEach(callback)),
       },
     },

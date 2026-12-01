@@ -19,6 +19,7 @@ function createApp(): App {
       getMarkdownFiles: vi.fn(() => []),
     },
     workspace: {
+      containerEl: document.createElement("div"),
       iterateAllLeaves: vi.fn(),
       offref: vi.fn(),
       on: vi.fn(() => ({})),
