@@ -5,6 +5,8 @@ corresponding release, source tag, comparison, or candidate pull request.
 
 ## [Unreleased]
 
+- Keep history and selection-count actions readable beside long settings explanations, moving the action below the text when the panel is narrow.
+
 ## [0.12.6]
 
 - On touchscreens, the scroll arrows for overflowing settings tabs have a 44 × 44 pixel touch target. Modified tab-navigation shortcuts stay with Obsidian.

@@ -962,6 +962,22 @@ body.property-order-value-drag-enabled .metadata-property .multi-select-pill {
   overflow-wrap: anywhere;
 }
 
+/* Let a native action move below its explanation before either becomes a
+   narrow column of letters. Button labels retain their natural inline size. */
+.property-order-settings-panel .setting-item:has(> .setting-item-control > button) {
+  flex-wrap: wrap;
+  column-gap: var(--size-4-3);
+}
+
+.property-order-settings-panel .setting-item:has(> .setting-item-control > button) > .setting-item-info {
+  flex: 1 1 15rem;
+}
+
+.property-order-settings-panel .setting-item:has(> .setting-item-control > button) > .setting-item-control {
+  flex: 0 1 auto;
+  max-inline-size: 100%;
+}
+
 .property-order-named-toggle:has(input:focus-visible) {
   outline: 2px solid var(--background-modifier-border-focus);
   outline-offset: 2px;
