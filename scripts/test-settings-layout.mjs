@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { chromium } from "playwright-core";
 
 const browser = await chromium.launch(process.env.CHROME_BIN
@@ -27,7 +29,7 @@ try {
     <div class="setting-item-info"><div class="setting-item-name">Eigenschaftswertvorschläge</div>
     <div class="setting-item-description">Eigenschaftswertvorschläge anpassen</div></div>
     <div class="setting-item-control"><a class="external-link" href="#guide">Benutzerhandbuch</a></div>
-    <div class="setting-item-control"><button>Effacer les compteurs</button></div></div><div class="property-order-value-behavior-add"><button>Ajouter une très longue règle de classement</button></div></section></div></main>`);
+    </div><div class="property-order-value-behavior-add"><button>Ajouter une très longue règle de classement</button></div></section></div></main>`);
   await page.addStyleTag({ path: "styles.css" });
   for (const hostDirection of ["ltr", "rtl"]) {
     for (const pluginDirection of ["ltr", "rtl"]) {
@@ -57,6 +59,72 @@ try {
         assert.ok(result.measured > 320, "Host dropdown must still measure natural width");
       }
     }
+  }
+  // Native action rows keep the description and button beside each other.
+  // A stacked support row alone cannot reveal an action shrinking to one letter.
+  const actionPage = await browser.newPage({ viewport: { width: 900, height: 700 } });
+  try {
+    await actionPage.setContent(`<style>
+      :root { --input-height:30px; --size-4-3:12px }
+      * { box-sizing:border-box }
+      body { margin:20px; font:14px/1.4 system-ui }
+      main { container-type:inline-size }
+      .setting-item { display:flex; align-items:flex-start; padding:16px; row-gap:12px; border-radius:12px; background:#f5f5f5 }
+      .setting-item-info { flex:1 1 auto; min-width:0 }
+      .setting-item-name { margin-bottom:4px }
+      .setting-item-description { color:#555 }
+      .setting-item-control { flex:1 1 auto; display:flex; align-items:center; justify-content:flex-end; gap:8px }
+      button { font:inherit; padding:4px 12px; white-space:nowrap; border:1px solid #aaa; border-radius:5px }
+    </style><main><div class="property-order-settings-content">
+      <section class="property-order-settings-panel"><div class="setting-item mod-action">
+        <div class="setting-item-info"><div class="setting-item-name">Selection frequency</div>
+          <div class="setting-item-description">Counts successful value selections only while that property's suggestions, or its Custom normal section, use Selection frequency. Counts stay in this vault on this device. Clearing them does not change notes or presets.</div>
+        </div><div class="setting-item-control"><button>Clear counts</button></div>
+      </div></section></div></main>`);
+    await actionPage.addStyleTag({ path: "styles.css" });
+    for (const label of ["Clear counts", "Effacer les compteurs"]) {
+      for (const direction of ["ltr", "rtl"]) {
+        for (const fontSize of [14, 20]) {
+          for (const width of [610, 760, 320, 260]) {
+            const geometry = await actionPage.evaluate(({ label, direction, fontSize, width }) => {
+              const main = document.querySelector("main");
+              main.style.width = width + "px";
+              main.dir = direction;
+              main.style.fontSize = fontSize + "px";
+              const button = main.querySelector("button");
+              button.textContent = label;
+              const style = getComputedStyle(button);
+              const context = document.createElement("canvas").getContext("2d");
+              context.font = style.font;
+              const longestWord = Math.max(...label.split(/\s+/u).map((word) => context.measureText(word).width));
+              const padding = parseFloat(style.paddingInlineStart) + parseFloat(style.paddingInlineEnd);
+              const rect = button.getBoundingClientRect();
+              const row = button.closest(".setting-item");
+              return {
+                buttonWidth: rect.width,
+                buttonHeight: rect.height,
+                minimumWordWidth: longestWord + padding,
+                overflow: main.scrollWidth - main.clientWidth,
+                rowOverflow: row.scrollWidth - row.clientWidth,
+                labelFits: button.scrollWidth <= button.clientWidth + 1 && button.scrollHeight <= button.clientHeight + 1,
+              };
+            }, { label, direction, fontSize, width });
+            const description = `${label}, ${direction}, ${fontSize}px type, ${width}px panel`;
+            console.log(description, geometry);
+            if (process.env.SETTINGS_LAYOUT_ARTIFACT_DIR && label === "Clear counts" && direction === "ltr" && fontSize === 14 && width === 610) {
+              await mkdir(process.env.SETTINGS_LAYOUT_ARTIFACT_DIR, { recursive: true });
+              await actionPage.screenshot({ path: join(process.env.SETTINGS_LAYOUT_ARTIFACT_DIR, "action-row.png") });
+              await writeFile(join(process.env.SETTINGS_LAYOUT_ARTIFACT_DIR, "action-row.json"), JSON.stringify(geometry, null, 2));
+            }
+            assert.ok(geometry.buttonWidth + 1 >= geometry.minimumWordWidth, `${description}: an action word was compressed into fragments`);
+            assert.ok(geometry.overflow <= 1 && geometry.rowOverflow <= 1 && geometry.labelFits, `${description}: the action or its row overflows`);
+            if (width >= 610) assert.ok(geometry.buttonHeight <= fontSize * 2.5, `${description}: a short action label should remain on one line`);
+          }
+        }
+      }
+    }
+  } finally {
+    await actionPage.close();
   }
   // Paging controls must meet the shared 44 × 44 CSS-pixel target on touch.
   const touchPage = await browser.newPage({
