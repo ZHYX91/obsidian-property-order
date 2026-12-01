@@ -46,14 +46,14 @@ jobs:
       - name: Check native settings row layout in Chrome
         run: npm run test:settings-layout
         env:
-          SETTINGS_LAYOUT_ARTIFACT_DIR: artifacts/settings-layout
+          SETTINGS_LAYOUT_ARTIFACT_DIR: ${{ runner.temp }}/property-order-settings-layout
 
       - name: Upload settings layout evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: property-order-settings-layout
-          path: artifacts/settings-layout
+          path: ${{ runner.temp }}/property-order-settings-layout
           if-no-files-found: ignore
 
       - name: Type-check, test, build, and verify release assets

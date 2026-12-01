@@ -114,7 +114,7 @@ try {
             if (process.env.SETTINGS_LAYOUT_ARTIFACT_DIR && label === "Clear counts" && direction === "ltr" && fontSize === 14 && width === 610) {
               await mkdir(process.env.SETTINGS_LAYOUT_ARTIFACT_DIR, { recursive: true });
               await actionPage.screenshot({ path: join(process.env.SETTINGS_LAYOUT_ARTIFACT_DIR, "action-row.png") });
-              await writeFile(join(process.env.SETTINGS_LAYOUT_ARTIFACT_DIR, "action-row.json"), JSON.stringify(geometry, null, 2));
+              await writeFile(join(process.env.SETTINGS_LAYOUT_ARTIFACT_DIR, "action-row.json"), JSON.stringify(geometry, null, 2) + "\n");
             }
             assert.ok(geometry.buttonWidth + 1 >= geometry.minimumWordWidth, `${description}: an action word was compressed into fragments`);
             assert.ok(geometry.overflow <= 1 && geometry.rowOverflow <= 1 && geometry.labelFits, `${description}: the action or its row overflows`);
