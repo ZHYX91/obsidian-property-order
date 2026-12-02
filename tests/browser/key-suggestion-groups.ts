@@ -30,7 +30,7 @@ menu.addEventListener("click", (event) => {
 
 const plugin = {
   app: {
-    workspace: { iterateAllLeaves() {}, on: () => ({}), offref() {} },
+    workspace: { containerEl: document.body, iterateAllLeaves() {}, on: () => ({}), offref() {} },
     metadataCache: { on: () => ({}), offref() {} },
     vault: {
       configDir: ".obsidian",
