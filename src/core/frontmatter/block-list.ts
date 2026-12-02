@@ -96,15 +96,14 @@ export function toBlockRenderContext(property: PropertyMatch): BlockRenderContex
 export function toBlockItemToken(
   item: PropertyItem,
   targetProperty: BlockRenderContext,
-  preserveExistingStyle: boolean,
+  originalItems?: ReadonlySet<BlockItemToken>,
 ): BlockItemToken {
+  if (!("raw" in item) && originalItems?.has(item)) {
+    return item;
+  }
+
   const { lineIndent, dashSpace } = getBlockInsertionStyle(targetProperty);
-
   if (!("raw" in item)) {
-    if (preserveExistingStyle && targetProperty.items.includes(item)) {
-      return item;
-    }
-
     const rawValue = trimYamlSeparationWhitespace(item.rawValue);
 
     return {
