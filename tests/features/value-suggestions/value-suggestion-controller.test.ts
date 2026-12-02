@@ -2040,7 +2040,7 @@ describe("ValueSuggestionOrderController", () => {
 
     expect(() => controller.initialize()).toThrow("observer rejected");
     expect(removeEventListener).toHaveBeenCalledWith(
-      "mousedown",
+      "click",
       expect.any(Function),
       true,
     );
