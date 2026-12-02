@@ -99,7 +99,7 @@ describe("PropertyValueSelectionTracker", () => {
     }
   });
 
-  it.each(["status", "position"])("confirms a clicked native %s value only after metadata changes", (propertyKey) => {
+  it.each(["status", "position"])("tracks the native %s click before synchronous cache confirmation", (propertyKey) => {
     const file = { path: "note.md" } as TFile;
     let cache = { frontmatter: {} } as CachedMetadata;
     const suggestion = createValueSuggestion("draft", propertyKey);
@@ -113,15 +113,42 @@ describe("PropertyValueSelectionTracker", () => {
     });
     tracker.registerDocument(document);
 
-    suggestion.item.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
-    expect(onConfirmed).not.toHaveBeenCalled();
-
-    cache = { frontmatter: { [propertyKey]: "draft" } } as CachedMetadata;
-    tracker.handleMetadataChanged(file, cache);
+    suggestion.item.addEventListener("click", () => {
+      expect(onConfirmed).not.toHaveBeenCalled();
+      cache = { frontmatter: { [propertyKey]: "draft" } } as CachedMetadata;
+      tracker.handleMetadataChanged(file, cache);
+    });
+    suggestion.item.dispatchEvent(new MouseEvent("click", { bubbles: true, button: 0 }));
 
     expect(onConfirmed).toHaveBeenCalledOnce();
     expect(onConfirmed).toHaveBeenCalledWith(propertyKey, "draft");
     tracker.dispose();
+  });
+
+  it("does not count an external same-value change after a cancelled native press", () => {
+    const file = { path: "note.md" } as TFile;
+    const initial = { frontmatter: { status: [] } } as CachedMetadata;
+    const suggestion = createValueSuggestion("draft");
+    const plugin = createPlugin(
+      suggestion.row.parentElement as HTMLElement,
+      file,
+      () => initial,
+      () => "---\nstatus: []\n---\nDraft note",
+    );
+    const onConfirmed = vi.fn();
+    const tracker = new PropertyValueSelectionTracker({ getEnabled: () => true, onConfirmed, plugin });
+    tracker.registerDocument(document);
+
+    try {
+      suggestion.item.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+      document.body.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0 }));
+      suggestion.editor.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }));
+
+      tracker.handleMetadataChanged(file, { frontmatter: { status: ["draft"] } } as CachedMetadata);
+      expect(onConfirmed).not.toHaveBeenCalled();
+    } finally {
+      tracker.dispose();
+    }
   });
 
   it("audit regression: a cancelled press on an injected preset cannot confirm a later edit", () => {
@@ -627,14 +654,14 @@ describe("PropertyValueSelectionTracker", () => {
     const cleanup = tracker.registerDocument(document);
     expect(tracker.registerDocument(document)).toBe(cleanup);
 
-    suggestion.item.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 2 }));
+    suggestion.item.dispatchEvent(new MouseEvent("click", { bubbles: true, button: 2 }));
     cache = { frontmatter: { status: "draft" } } as CachedMetadata;
     tracker.handleMetadataChanged(file, cache);
     expect(onConfirmed).not.toHaveBeenCalled();
 
     cleanup();
     cleanup();
-    suggestion.item.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+    suggestion.item.dispatchEvent(new MouseEvent("click", { bubbles: true, button: 0 }));
     tracker.handleMetadataChanged(file, cache);
     expect(onConfirmed).not.toHaveBeenCalled();
   });
