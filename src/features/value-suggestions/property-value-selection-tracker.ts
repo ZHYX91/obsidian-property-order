@@ -11,6 +11,7 @@ import {
 } from "../../obsidian/native-suggest-dom";
 import { resolvePaneFileContext, type PaneFileContext } from "../../obsidian/pane-context";
 import { isSuggestionElementVisible } from "../../obsidian/suggestion-visibility";
+import { isSuggestionKeyboardBridgeClick } from "../key-order/suggestion-keyboard-bridge";
 
 const MAX_PENDING_USES_PER_DOCUMENT = 10;
 const PENDING_CONFIRMATION_MAX_AGE_MILLISECONDS = 5_000;
@@ -52,15 +53,16 @@ export class PropertyValueSelectionTracker {
       return existingCleanup;
     }
 
-    const handleMouseDown = (event: MouseEvent): void => {
-      if (event.button === 0) {
+    const handleClick = (event: MouseEvent): void => {
+      if (event.button === 0 && !event.defaultPrevented && !isSuggestionKeyboardBridgeClick(event)) {
         this.captureSuggestionActivation(asHtmlElement(event.target));
       }
     };
-    targetDocument.addEventListener("mousedown", handleMouseDown, true);
+    // Obsidian accepts the suggestion on click. A press alone can be cancelled.
+    targetDocument.addEventListener("click", handleClick, true);
 
     const cleanup = (): void => {
-      targetDocument.removeEventListener("mousedown", handleMouseDown, true);
+      targetDocument.removeEventListener("click", handleClick, true);
       this.documentCleanups.delete(targetDocument);
       this.pendingByDocument.delete(targetDocument);
     };
@@ -142,7 +144,7 @@ export class PropertyValueSelectionTracker {
 
   captureSuggestionActivation(target: HTMLElement | null): void {
     const itemElement = target?.closest<HTMLElement>(".suggestion-item, .menu-item");
-    // Native rows may commit on mousedown. Plugin rows commit in their own click handler.
+    // Plugin preset rows report a commit through their own click handler.
     if (!itemElement || itemElement.dataset.propertyOrderPresetValue === "true" ||
       !isSuggestionElementVisible(itemElement)) return;
     const container = resolvePropertyValueSuggestionContainer(itemElement);

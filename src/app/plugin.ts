@@ -509,9 +509,7 @@ export default class PropertyOrderPlugin extends Plugin {
     }
 
     this.refreshCommandLanguage?.();
-    if (typeof document !== "undefined") {
-      this.applyValueDragState(document);
-    }
+    this.applyValueDragState(this.app.workspace.containerEl.ownerDocument);
 
     this.app.workspace.iterateAllLeaves((leaf) => {
       this.applyValueDragState(leaf.view.containerEl.ownerDocument);

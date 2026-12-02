@@ -27,7 +27,7 @@ function deferred<T>() {
 async function settingsHarness() {
   let stored: unknown = createDefaultSettings();
   const plugin = new (PropertyOrderPlugin as unknown as new () => PropertyOrderPlugin)();
-  Object.assign(plugin, { app: { workspace: { iterateAllLeaves: vi.fn() } } });
+  Object.assign(plugin, { app: { workspace: { containerEl: document.createElement("div"), iterateAllLeaves: vi.fn() } } });
   const load = vi.spyOn(plugin, "loadData").mockImplementation(async () => stored);
   const save = vi.spyOn(plugin, "saveData").mockImplementation(async (value: unknown) => { stored = value; });
   await plugin.loadSettings();
@@ -135,7 +135,7 @@ function valueHarness() {
     editor: { getValue: () => content, offsetToPos: () => ({ line: 0, ch: 0 }), transaction: vi.fn() },
   });
   const plugin = { app: { metadataCache: { getFileCache: () => cache },
-    workspace: { iterateAllLeaves: (callback: (leaf: unknown) => void) => callback({ containerEl: pane, view }) },
+    workspace: { containerEl: document.createElement("div"), iterateAllLeaves: (callback: (leaf: unknown) => void) => callback({ containerEl: pane, view }) },
   } } as unknown as Plugin;
   const onConfirmed = vi.fn();
   const tracker = new PropertyValueSelectionTracker({ getEnabled: () => true, onConfirmed, plugin });
