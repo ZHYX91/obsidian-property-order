@@ -147,7 +147,7 @@ describe("Property Order settings tabs", () => {
     const app = {
       metadataCache: { getFileCache: vi.fn() },
       vault: { getMarkdownFiles: vi.fn(() => []) },
-      workspace: { iterateAllLeaves: vi.fn() },
+      workspace: { containerEl: document.createElement("div"), iterateAllLeaves: vi.fn() },
     } as unknown as App;
     const plugin = new (PropertyOrderPlugin as unknown as new () => PropertyOrderPlugin)();
     plugin.app = app;

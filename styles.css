@@ -417,13 +417,44 @@ body.property-order-value-drag-enabled .metadata-property .multi-select-pill {
   min-width: 0;
 }
 
-.property-order-key-list-input {
+/* The rule editor's two fields must not consume the explanation's width. */
+.property-order-key-list-setting,
+.property-order-rule-diagnostic-setting {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.property-order-key-list-setting > .setting-item-info,
+.property-order-rule-diagnostic-setting > .setting-item-info {
+  margin-inline: 0;
+}
+
+.property-order-key-list-setting > .setting-item-control,
+.property-order-rule-diagnostic-setting > .setting-item-control {
+  flex: 0 1 auto;
+  justify-content: flex-start;
+  max-inline-size: 100%;
+  width: 100%;
+}
+
+.property-order-key-list-setting > .setting-item-control {
+  flex-wrap: wrap;
+  gap: var(--size-4-3);
+}
+
+.property-order-key-list-input,
+.property-order-property-name-input {
+  box-sizing: border-box;
   max-width: 100%;
+  min-width: 0;
+}
+
+.property-order-key-list-input {
+  flex: 1 1 20em;
 }
 
 .property-order-property-name-input {
-  max-width: 100%;
-  min-width: 12rem;
+  flex: 1 1 12em;
 }
 
 .property-order-value-behavior-group {
@@ -737,7 +768,6 @@ body.property-order-value-drag-enabled .metadata-property .multi-select-pill {
     width: 100%;
   }
 
-  .property-order-key-list-setting .setting-item-control,
   .property-order-rule-diagnostic-setting .setting-item-control {
     align-items: stretch;
     flex-direction: column;

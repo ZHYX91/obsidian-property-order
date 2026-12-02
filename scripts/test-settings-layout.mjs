@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
+import { SUPPORTED_LOCALES } from "../src/shared/locale-catalog.ts";
 
 const browser = await chromium.launch(process.env.CHROME_BIN
   ? { executablePath: process.env.CHROME_BIN } : { channel: "chrome" });
@@ -125,6 +126,130 @@ try {
     }
   } finally {
     await actionPage.close();
+  }
+  // The public key-rule editors have a native textarea and a name input in one
+  // row. Merely checking overflow misses an explanation squeezed to a few pixels.
+  const rulePage = await browser.newPage({ viewport: { width: 900, height: 1400 } });
+  try {
+    await rulePage.setContent(`<style>
+      :root { --input-height:30px; --size-4-3:12px; --size-2-2:8px }
+      * { box-sizing:border-box }
+      body { margin:20px; font:14px/1.4 system-ui }
+      main { container-type:inline-size }
+      .setting-item { display:flex; align-items:center; padding:16px; gap:12px; margin-bottom:12px; border-radius:12px; background:#f5f5f5 }
+      .setting-item-info { flex:1 1 auto; min-width:0; margin-inline-end:16px }
+      .setting-item-name { margin-bottom:4px }
+      .setting-item-description { color:#555 }
+      .setting-item-control { flex:1 1 auto; display:flex; align-items:center; justify-content:flex-end; gap:8px }
+      textarea,input { font:inherit; padding:8px; border:1px solid #aaa; border-radius:5px }
+    </style><main><div class="property-order-settings-content">
+      <section class="property-order-settings-panel"></section></div></main>`);
+    await rulePage.evaluate(() => {
+      const panel = document.querySelector("section");
+      for (const key of ["pinned", "bottom", "hidden", "ruleDiagnostic"]) {
+        const row = document.createElement("div");
+        row.className = `setting-item property-order-${key === "ruleDiagnostic" ? "rule-diagnostic" : "key-list"}-setting`;
+        row.dataset.rule = key;
+        const info = document.createElement("div");
+        info.className = "setting-item-info";
+        for (const className of ["setting-item-name", "setting-item-description"]) {
+          const text = document.createElement("div");
+          text.className = className;
+          info.append(text);
+        }
+        const controls = document.createElement("div");
+        controls.className = "setting-item-control";
+        row.append(info, controls);
+        if (key !== "ruleDiagnostic") {
+          const textarea = document.createElement("textarea");
+          textarea.rows = 5;
+          textarea.cols = 32;
+          textarea.className = "property-order-key-list-input";
+          controls.append(textarea);
+        }
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = key === "ruleDiagnostic"
+          ? "property-order-rule-diagnostic-input" : "property-order-property-name-input";
+        controls.append(input);
+        panel.append(row);
+      }
+    });
+    await rulePage.addStyleTag({ path: "styles.css" });
+    const observations = [];
+    const locales = ["de-DE", ...SUPPORTED_LOCALES.map(({ id }) => id).filter((id) => id !== "de-DE")];
+    for (const locale of locales) {
+      const { default: translations } = await import(new URL(`../src/shared/locales/${locale}.ts`, import.meta.url));
+      for (const direction of ["ltr", "rtl"]) {
+        for (const fontSize of [14, 20]) {
+          for (const width of [610, 760, 320, 260]) {
+            const rows = await rulePage.evaluate(({ translations, direction, fontSize, width }) => {
+              const main = document.querySelector("main");
+              main.style.width = width + "px";
+              main.dir = direction;
+              main.style.fontSize = fontSize + "px";
+              return Array.from(main.querySelectorAll(".setting-item"), (row) => {
+                const name = row.querySelector(".setting-item-name");
+                name.textContent = translations[`settings.keyOrder.${row.dataset.rule}.name`];
+                row.querySelector(".setting-item-description").textContent = translations[`settings.keyOrder.${row.dataset.rule}.desc`];
+                const input = row.querySelector("input");
+                input.placeholder = translations[`settings.keyOrder.${row.dataset.rule === "ruleDiagnostic" ? "ruleDiagnostic" : "addExisting"}.placeholder`];
+                const bounds = row.getBoundingClientRect();
+                const style = getComputedStyle(row);
+                const left = bounds.left + parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth);
+                const right = bounds.right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth);
+                const info = row.querySelector(".setting-item-info");
+                const fields = Array.from(row.querySelectorAll("textarea,input"), (field) => {
+                  const rect = field.getBoundingClientRect();
+                  const fieldStyle = getComputedStyle(field);
+                  const lines = field instanceof HTMLTextAreaElement ? field.rows : 1;
+                  const maximumNaturalHeight = lines * parseFloat(fieldStyle.lineHeight)
+                    + parseFloat(fieldStyle.paddingTop) + parseFloat(fieldStyle.paddingBottom)
+                    + parseFloat(fieldStyle.borderTopWidth) + parseFloat(fieldStyle.borderBottomWidth);
+                  return { width: rect.width, height: rect.height, maximumNaturalHeight, inside: rect.left >= left - 1 && rect.right <= right + 1 };
+                });
+                return {
+                  key: row.dataset.rule,
+                  infoWidth: info.getBoundingClientRect().width,
+                  minimumReadableWidth: Math.min(right - left, 12 * parseFloat(getComputedStyle(name).fontSize)),
+                  fields,
+                  infoFits: info.scrollWidth <= info.clientWidth + 1 && info.scrollHeight <= info.clientHeight + 1,
+                  overflow: row.scrollWidth - row.clientWidth,
+                };
+              });
+            }, { translations, direction, fontSize, width });
+            const observation = { locale, direction, fontSize, width, rows };
+            observations.push(observation);
+            if (process.env.SETTINGS_LAYOUT_ARTIFACT_DIR && locale === "de-DE" && direction === "ltr" && fontSize === 14 && [610, 260].includes(width)) {
+              await mkdir(process.env.SETTINGS_LAYOUT_ARTIFACT_DIR, { recursive: true });
+              await rulePage.screenshot({ path: join(process.env.SETTINGS_LAYOUT_ARTIFACT_DIR, `key-rule-${width}.png`), fullPage: true });
+              await writeFile(join(process.env.SETTINGS_LAYOUT_ARTIFACT_DIR, `key-rule-${width}.json`), JSON.stringify(observation, null, 2) + "\n");
+            }
+            for (const row of rows) {
+              const description = `${locale}, ${direction}, ${fontSize}px type, ${width}px panel, ${row.key}`;
+              assert.ok(row.infoWidth >= row.minimumReadableWidth - 2, `${description}: explanation shrank to ${row.infoWidth}px (needs ${row.minimumReadableWidth}px)`);
+              assert.ok(row.infoFits && row.overflow <= 1 && row.fields.every(({ inside }) => inside), `${description}: explanation or input leaves its row`);
+              assert.ok(row.fields.every(({ width: fieldWidth }) => fieldWidth >= Math.min(width - 32, 12 * fontSize) - 2), `${description}: input became too narrow to edit`);
+              assert.ok(row.fields.every(({ height, maximumNaturalHeight }) => height <= maximumNaturalHeight + 1), `${description}: wrapping controls stretched an input vertically`);
+            }
+          }
+        }
+      }
+    }
+    const textarea = rulePage.locator('[data-rule="pinned"] textarea');
+    const draft = "status\nproject-*\nテスト";
+    await textarea.fill(draft);
+    await rulePage.locator("main").evaluate((main) => { main.style.width = "760px"; main.dir = "ltr"; });
+    assert.equal(await textarea.inputValue(), draft, "resizing and changing direction must preserve the rule draft");
+    await textarea.focus();
+    await rulePage.keyboard.press("Tab");
+    assert.equal(await rulePage.locator('[data-rule="pinned"] input').evaluate((input) => input === document.activeElement), true, "Tab must move from the rule textarea to its name input");
+    if (process.env.SETTINGS_LAYOUT_ARTIFACT_DIR) {
+      await writeFile(join(process.env.SETTINGS_LAYOUT_ARTIFACT_DIR, "key-rule-matrix.json"), JSON.stringify(observations, null, 2) + "\n");
+    }
+    console.log(`Key-rule explanations and inputs remain readable in ${observations.length} language/direction/font/width combinations; draft and Tab order are preserved.`);
+  } finally {
+    await rulePage.close();
   }
   // Paging controls must meet the shared 44 × 44 CSS-pixel target on touch.
   const touchPage = await browser.newPage({
