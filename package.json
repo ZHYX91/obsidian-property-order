@@ -35,7 +35,8 @@
     "check:tools": "node scripts/check-shared-tools.mjs",
     "test:tools": "vitest run tests/scripts/shared-maintenance-tools.test.ts",
     "prebuild": "node scripts/check-runtime.mjs --build",
-    "test:fallback-layout": "node scripts/test-fallback-popup.mjs"
+    "test:fallback-layout": "node scripts/test-fallback-popup.mjs",
+    "test:key-suggestion-groups": "node scripts/test-key-suggestion-groups.mjs"
   },
   "keywords": [
     "obsidian",

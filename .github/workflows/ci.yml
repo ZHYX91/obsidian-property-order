@@ -59,8 +59,10 @@ jobs:
       - name: Type-check, test, build, and verify release assets
         run: npm run check
 
-      - name: Verify fallback suggestions in Chrome
-        run: npm run test:fallback-layout
+      - name: Verify fallback suggestions and property-key groups in Chrome
+        run: |
+          npm run test:fallback-layout
+          npm run test:key-suggestion-groups
 
       - name: Run suggestion usage regression benchmark
         run: npm run bench:usage
