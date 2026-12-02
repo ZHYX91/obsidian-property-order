@@ -14,7 +14,7 @@
 
 ### 社群外掛（建議）
 
-在 Obsidian 中開啟**設定 → 社群外掛 → 瀏覽**，搜尋 **Property Order**，選擇**安裝**並**啟用**。也可開啟其[社群外掛頁面](https://obsidian.md/plugins?id=property-order)。
+在 Obsidian 中開啟**設定 → 第三方外掛程式 → 瀏覽**，搜尋 **Property Order**，選擇**安裝**並**啟用**。也可開啟其[社群外掛頁面](https://obsidian.md/plugins?id=property-order)。
 
 **試著置頂一個屬性名稱**
 

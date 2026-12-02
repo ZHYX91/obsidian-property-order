@@ -150,7 +150,7 @@ export class PropertyValueOrderController {
     this.initialized = true;
     this.lifecycleGeneration += 1;
     try {
-      this.registerDocumentEvents(document);
+      this.registerDocumentEvents(this.plugin.app.workspace.containerEl.ownerDocument);
       this.plugin.app.workspace.iterateAllLeaves((leaf) => {
         this.registerDocumentEvents(leaf.view.containerEl.ownerDocument);
       });

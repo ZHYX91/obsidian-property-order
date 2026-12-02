@@ -5,6 +5,10 @@ corresponding release, source tag, comparison, or candidate pull request.
 
 ## [Unreleased]
 
+- Keep history and selection-count actions readable beside long settings explanations, moving the action below the text when the panel is narrow. Give key-rule explanations their own row and let the fields wrap below them.
+- Speed up reordering long inline and block YAML lists in Preserve format.
+- Record native property-name and value suggestions after a click or keyboard selection is confirmed. Pressing a suggestion and releasing elsewhere leaves suggestion history intact.
+
 ## [0.12.6]
 
 - On touchscreens, the scroll arrows for overflowing settings tabs have a 44 × 44 pixel touch target. Modified tab-navigation shortcuts stay with Obsidian.

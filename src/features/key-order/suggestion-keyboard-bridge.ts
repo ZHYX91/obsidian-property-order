@@ -4,6 +4,7 @@ import { hasActivePropertyKeySuggestionContext } from "../../obsidian/native-sug
 import { isSuggestionElementVisible } from "../../obsidian/suggestion-visibility";
 
 const SELECTED_SUGGESTION_CLASS = "is-selected";
+const keyboardClickTargets = new WeakSet<EventTarget>();
 type SuggestionActivation = "enter" | "tab";
 type SuggestionElementResolver = (container: HTMLElement) => HTMLElement[];
 
@@ -406,8 +407,18 @@ function activateSuggestion(element: HTMLElement): boolean {
     return false;
   }
 
-  element.click();
+  keyboardClickTargets.add(element);
+  try {
+    element.click();
+  } finally {
+    keyboardClickTargets.delete(element);
+  }
   return true;
+}
+
+/** The keyboard bridge already reported the activation, including any Tab fallback. */
+export function isSuggestionKeyboardBridgeClick(event: MouseEvent): boolean {
+  return event.target != null && keyboardClickTargets.has(event.target);
 }
 
 function getVisibleSuggestionElements(

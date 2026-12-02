@@ -8,6 +8,7 @@ import {
 } from "../../obsidian/native-suggest-dom";
 import { resolvePaneFileContext } from "../../obsidian/pane-context";
 import { isSuggestionElementVisible } from "../../obsidian/suggestion-visibility";
+import { isSuggestionKeyboardBridgeClick } from "./suggestion-keyboard-bridge";
 
 const MAX_PENDING_USES_PER_DOCUMENT = 10;
 const PENDING_CONFIRMATION_MAX_AGE_MILLISECONDS = 5_000;
@@ -57,8 +58,8 @@ export class RecentPropertyKeyTracker {
       return existingCleanup;
     }
 
-    const handlePointerDown = (event: PointerEvent): void => {
-      if (event.button === 0) {
+    const handleClick = (event: MouseEvent): void => {
+      if (event.button === 0 && !event.defaultPrevented && !isSuggestionKeyboardBridgeClick(event)) {
         this.captureSuggestionIntent(asHtmlElement(event.target));
       }
     };
@@ -81,13 +82,13 @@ export class RecentPropertyKeyTracker {
     targetDocument.addEventListener("change", handlePossibleCommit, true);
     targetDocument.addEventListener("focusout", handleFocusOut, true);
     targetDocument.addEventListener("keydown", handleKeyDown, true);
-    targetDocument.addEventListener("pointerdown", handlePointerDown, true);
+    targetDocument.addEventListener("click", handleClick, true);
 
     const cleanup = (): void => {
       targetDocument.removeEventListener("change", handlePossibleCommit, true);
       targetDocument.removeEventListener("focusout", handleFocusOut, true);
       targetDocument.removeEventListener("keydown", handleKeyDown, true);
-      targetDocument.removeEventListener("pointerdown", handlePointerDown, true);
+      targetDocument.removeEventListener("click", handleClick, true);
       this.documentCleanups.delete(targetDocument);
 
       this.pendingByDocument.delete(targetDocument);

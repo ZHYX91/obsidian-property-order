@@ -262,8 +262,9 @@ export function splitInlineComment(raw: string, context: "flow" | "scalar" = "sc
 }
 
 function canStartQuotedScalar(raw: string, index: number, context: "flow" | "scalar"): boolean {
-  const prefix = trimEndYamlSeparationWhitespace(raw.slice(0, index));
-  return prefix.length === 0 || (context === "flow" && /[[,{]$/.test(prefix));
+  let previous = index - 1;
+  while (raw[previous] === " " || raw[previous] === "\t") previous -= 1;
+  return previous < 0 || (context === "flow" && "[,{".includes(raw[previous]));
 }
 
 function isSafePlainScalar(value: string): boolean {

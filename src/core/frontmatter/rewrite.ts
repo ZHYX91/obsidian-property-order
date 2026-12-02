@@ -174,11 +174,10 @@ function renderProperty(
   }
 
   const blockContext = toBlockRenderContext(property);
+  const originalItems = writebackFormat === "preserve" ? new Set(blockContext.items) : undefined;
   return renderBlockProperty(
     blockContext,
-    items.map((item) =>
-      toBlockItemToken(item, blockContext, writebackFormat === "preserve"),
-    ),
+    items.map((item) => toBlockItemToken(item, blockContext, originalItems)),
     newline,
     writebackFormat,
   );

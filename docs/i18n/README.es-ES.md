@@ -14,7 +14,7 @@ Estas funciones son independientes. Property Order gestiona sugerencias y valore
 
 ### Complementos de la comunidad (recomendado)
 
-En Obsidian, abre **Ajustes → Complementos de la comunidad → Explorar**, busca **Property Order** y elige **Instalar** y **Activar**. También puedes abrir su [página en el catálogo de complementos de la comunidad](https://obsidian.md/plugins?id=property-order). Usa las instrucciones del ZIP siguientes solo si necesitas instalarlo manualmente.
+En Obsidian, abre **Ajustes → Complementos comunitarios → Buscar**, busca **Property Order** y elige **Instalar** y **Activar**. También puedes abrir su [página en el catálogo de complementos de la comunidad](https://obsidian.md/plugins?id=property-order). Usa las instrucciones del ZIP siguientes solo si necesitas instalarlo manualmente.
 
 **Fijar un nombre**
 
