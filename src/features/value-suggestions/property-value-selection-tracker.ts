@@ -11,6 +11,7 @@ import {
 } from "../../obsidian/native-suggest-dom";
 import { resolvePaneFileContext, type PaneFileContext } from "../../obsidian/pane-context";
 import { isSuggestionElementVisible } from "../../obsidian/suggestion-visibility";
+import { isSuggestionKeyboardBridgeClick } from "../key-order/suggestion-keyboard-bridge";
 
 const MAX_PENDING_USES_PER_DOCUMENT = 10;
 const PENDING_CONFIRMATION_MAX_AGE_MILLISECONDS = 5_000;
@@ -53,7 +54,7 @@ export class PropertyValueSelectionTracker {
     }
 
     const handleClick = (event: MouseEvent): void => {
-      if (event.button === 0 && !event.defaultPrevented) {
+      if (event.button === 0 && !event.defaultPrevented && !isSuggestionKeyboardBridgeClick(event)) {
         this.captureSuggestionActivation(asHtmlElement(event.target));
       }
     };
