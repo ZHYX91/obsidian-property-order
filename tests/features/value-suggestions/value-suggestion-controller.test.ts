@@ -63,6 +63,7 @@ function createApp(options: {
       getMarkdownFiles: vi.fn(() => files),
     },
     workspace: {
+      containerEl: document.createElement("div"),
       iterateAllLeaves: vi.fn(),
       offref: vi.fn(),
       on: vi.fn(() => ({})),
@@ -2040,7 +2041,7 @@ describe("ValueSuggestionOrderController", () => {
 
     expect(() => controller.initialize()).toThrow("observer rejected");
     expect(removeEventListener).toHaveBeenCalledWith(
-      "mousedown",
+      "click",
       expect.any(Function),
       true,
     );

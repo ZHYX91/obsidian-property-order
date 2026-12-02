@@ -329,6 +329,7 @@ function createHarness(): ControllerHarness {
         getFileCache: () => ({ frontmatter }),
       },
       workspace: {
+        containerEl: document.createElement("div"),
         getActiveFile: () => leaf.view.file,
         getMostRecentLeaf: () => leaf,
         iterateAllLeaves: (callback: (value: typeof leaf) => void) => callback(leaf),
@@ -807,6 +808,7 @@ describe("PropertyValueOrderController", () => {
     const plugin = {
       app: {
         workspace: {
+          containerEl: document.createElement("div"),
           iterateAllLeaves: vi.fn(),
           offref: vi.fn(),
           on: vi.fn(() => ({})),
@@ -856,6 +858,7 @@ describe("PropertyValueOrderController", () => {
     const plugin = {
       app: {
         workspace: {
+          containerEl: document.createElement("div"),
           iterateAllLeaves: vi.fn(),
           offref,
           on: vi.fn().mockReturnValueOnce(firstRef).mockReturnValueOnce(secondRef),

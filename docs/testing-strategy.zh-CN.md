@@ -24,6 +24,10 @@ YAML 写回回归使用 `tests/helpers/frontmatter-oracle.ts` 与独立的 `yaml
 
 Lint 使用当前 Obsidian API typings，兼容性仍以 `manifest.json` 为契约。只有在多窗口支持需要目标 `ownerDocument` 时才保留原生 DOM 创建。所有受支持 Obsidian 版本都使用 imperative 四页签设置界面。自动契约必须证明公开的 declarative definitions 保持为空，并保留自定义规则编辑器。
 
+`npm run test:settings-layout` 在浏览器中测量原生动作行、三类属性名规则编辑器和规则测试输入。规则控件使用 12 份实际翻译词典，覆盖 LTR/RTL、14/20px 字号和 260/320/610/760px 面板，共 192 种组合。断言要求说明具有可读宽度、输入框保持在行内，不依赖特定 CSS 声明或仅检查无溢出；同时验证改变宽度后规则草稿与 Tab 顺序不变。真实宿主验收另行使用 Obsidian 原生样式检查公开设置行。
+
+CI 还在 Chromium 中运行 `npm run test:key-suggestion-groups`。夹具模拟原生菜单，加载生产控制器与样式，核对鼠标点击和触摸组标题时选中项保持不变，以及候选项在 LTR 和 RTL 下可通过点击和键盘提交。
+
 需要列出已有属性名或值的设置页可以读取 Metadata Cache；共享缓存尚未建立或已经失效时，可以枚举 Markdown 文件并读取其缓存元数据。测试分别核对冷缓存的扫描预算、缓存命中不增加扫描或读取，以及临时规则测试不遍历 Vault。
 
 测试按职责分布在 `tests/core/`、`tests/features/`、`tests/obsidian/`、`tests/shared/`、`tests/app/` 和 `tests/scripts/`。自动回归按领域覆盖：

@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 
-import type { CachedMetadata, Plugin, TFile } from "obsidian";
+import type { CachedMetadata, Keymap, Plugin, TFile } from "obsidian";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RecentPropertyKeyTracker } from "../../../src/features/key-order/recent-property-key-tracker";
+import { registerSuggestionKeyboardBridge } from "../../../src/features/key-order/suggestion-keyboard-bridge";
 
 interface TrackerHarness {
   cleanup(): void;
@@ -97,8 +98,8 @@ function createHarness(options: {
   };
 }
 
-function pressSuggestion(item: HTMLElement): void {
-  item.dispatchEvent(new MouseEvent("pointerdown", {
+function clickSuggestion(item: HTMLElement): void {
+  item.dispatchEvent(new MouseEvent("click", {
     bubbles: true,
     button: 0,
   }));
@@ -123,11 +124,69 @@ describe("RecentPropertyKeyTracker", () => {
     harness.cleanup();
   });
 
-  it("confirms a pointer intent only after the exact file cache contains the key", () => {
+  it("tracks a native key suggestion click before synchronous cache confirmation", () => {
+    const harness = createHarness({ portaled: true });
+    try {
+      harness.item.addEventListener("click", () => {
+        expect(harness.onConfirmed).not.toHaveBeenCalled();
+        harness.tracker.handleMetadataChanged(harness.file, { frontmatter: { status: null } });
+      });
+      harness.item.dispatchEvent(new MouseEvent("click", { bubbles: true, button: 0 }));
+      expect(harness.onConfirmed).toHaveBeenCalledExactlyOnceWith("status");
+    } finally {
+      harness.cleanup();
+    }
+  });
+
+  it("does not mark an external key as recent after a cancelled native press", () => {
+    const harness = createHarness({ portaled: true });
+    try {
+      harness.item.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 }));
+      document.body.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, button: 0 }));
+      harness.input.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }));
+      harness.tracker.handleMetadataChanged(harness.file, { frontmatter: { status: "external" } });
+      expect(harness.onConfirmed).not.toHaveBeenCalled();
+    } finally {
+      harness.cleanup();
+    }
+  });
+
+  it("keeps one Tab intent when the keyboard bridge clicks the native suggestion", () => {
+    const harness = createHarness();
+    const targetWindow = document.defaultView!;
+    try {
+      harness.input.value = "typed";
+      harness.item.classList.add("is-selected");
+      const bridge = registerSuggestionKeyboardBridge({
+        keymap: { pushScope: vi.fn(), popScope: vi.fn() } as unknown as Keymap,
+        getActiveContainer: () => harness.menu,
+        onActivationIntent: (element, activation, event) =>
+          harness.tracker.captureSuggestionActivation(element, activation === "tab", event),
+        onSynchronizationFailure: vi.fn(),
+        supportsEmacsNavigation: false,
+        targetWindow,
+      });
+      try {
+        const accept = vi.fn(() => harness.tracker.handleMetadataChanged(harness.file, {
+          frontmatter: { status: null, typed: null },
+        }));
+        harness.item.addEventListener("click", accept);
+        harness.input.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+        expect(accept).toHaveBeenCalledOnce();
+        expect(harness.onConfirmed).not.toHaveBeenCalled();
+      } finally {
+        bridge();
+      }
+    } finally {
+      harness.cleanup();
+    }
+  });
+
+  it("confirms a click intent only after the exact file cache contains the key", () => {
     const harness = createHarness({ portaled: true });
     const samePathDifferentFile = { path: harness.file.path } as TFile;
 
-    pressSuggestion(harness.item);
+    clickSuggestion(harness.item);
     harness.menu.remove();
     expect(harness.onConfirmed).not.toHaveBeenCalled();
 
@@ -266,7 +325,7 @@ describe("RecentPropertyKeyTracker", () => {
 
   it("keeps a suggestion and a following typed commit when the host reuses one editor", () => {
     const harness = createHarness({ baseline: {} });
-    pressSuggestion(harness.item);
+    clickSuggestion(harness.item);
     harness.input.value = "project";
     harness.input.dispatchEvent(new KeyboardEvent("keydown", {
       bubbles: true,
@@ -416,7 +475,7 @@ describe("RecentPropertyKeyTracker", () => {
     const harness = createHarness();
     harness.input.value = "sta";
 
-    pressSuggestion(harness.item);
+    clickSuggestion(harness.item);
     harness.input.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
     harness.tracker.handleMetadataChanged(
       harness.file,
@@ -434,7 +493,7 @@ describe("RecentPropertyKeyTracker", () => {
   it("fails closed for disabled, unenhanced, hidden, known-existing, and unknown baselines", () => {
     const disabled = createHarness();
     disabled.setEnabled(false);
-    pressSuggestion(disabled.item);
+    clickSuggestion(disabled.item);
     disabled.tracker.handleMetadataChanged(disabled.file, { frontmatter: { status: null } });
     expect(disabled.onConfirmed).not.toHaveBeenCalled();
     disabled.cleanup();
@@ -442,7 +501,7 @@ describe("RecentPropertyKeyTracker", () => {
     document.body.replaceChildren();
     const unenhanced = createHarness();
     delete unenhanced.menu.dataset.propertyOrderEnhanced;
-    pressSuggestion(unenhanced.item);
+    clickSuggestion(unenhanced.item);
     unenhanced.tracker.handleMetadataChanged(unenhanced.file, { frontmatter: { status: null } });
     expect(unenhanced.onConfirmed).not.toHaveBeenCalled();
     unenhanced.cleanup();
@@ -450,21 +509,21 @@ describe("RecentPropertyKeyTracker", () => {
     document.body.replaceChildren();
     const hidden = createHarness();
     hidden.item.hidden = true;
-    pressSuggestion(hidden.item);
+    clickSuggestion(hidden.item);
     hidden.tracker.handleMetadataChanged(hidden.file, { frontmatter: { status: null } });
     expect(hidden.onConfirmed).not.toHaveBeenCalled();
     hidden.cleanup();
 
     document.body.replaceChildren();
     const existing = createHarness({ baseline: { frontmatter: { status: null } } });
-    pressSuggestion(existing.item);
+    clickSuggestion(existing.item);
     existing.tracker.handleMetadataChanged(existing.file, { frontmatter: { status: null } });
     expect(existing.onConfirmed).not.toHaveBeenCalled();
     existing.cleanup();
 
     document.body.replaceChildren();
     const unknown = createHarness({ baseline: null });
-    pressSuggestion(unknown.item);
+    clickSuggestion(unknown.item);
     unknown.tracker.handleMetadataChanged(unknown.file, { frontmatter: { status: null } });
     expect(unknown.onConfirmed).not.toHaveBeenCalled();
     unknown.cleanup();
@@ -473,7 +532,7 @@ describe("RecentPropertyKeyTracker", () => {
   it("expires stale intent and clears pending state on file deletion or disposal", () => {
     vi.useFakeTimers();
     const expired = createHarness();
-    pressSuggestion(expired.item);
+    clickSuggestion(expired.item);
     vi.advanceTimersByTime(5_001);
     expired.tracker.handleMetadataChanged(expired.file, { frontmatter: { status: null } });
     expect(expired.onConfirmed).not.toHaveBeenCalled();
@@ -481,7 +540,7 @@ describe("RecentPropertyKeyTracker", () => {
 
     document.body.replaceChildren();
     const deleted = createHarness();
-    pressSuggestion(deleted.item);
+    clickSuggestion(deleted.item);
     deleted.tracker.handleFileDeleted(deleted.file);
     deleted.tracker.handleMetadataChanged(deleted.file, { frontmatter: { status: null } });
     expect(deleted.onConfirmed).not.toHaveBeenCalled();
@@ -489,7 +548,7 @@ describe("RecentPropertyKeyTracker", () => {
 
     document.body.replaceChildren();
     const disposed = createHarness();
-    pressSuggestion(disposed.item);
+    clickSuggestion(disposed.item);
     disposed.tracker.dispose();
     disposed.tracker.handleMetadataChanged(disposed.file, { frontmatter: { status: null } });
     expect(disposed.onConfirmed).not.toHaveBeenCalled();
@@ -497,7 +556,7 @@ describe("RecentPropertyKeyTracker", () => {
 
   it("drops an armed intent when suggestion enhancement is disabled", () => {
     const harness = createHarness();
-    pressSuggestion(harness.item);
+    clickSuggestion(harness.item);
     harness.setEnabled(false);
     harness.tracker.handleMetadataChanged(
       harness.file,
@@ -513,10 +572,10 @@ describe("RecentPropertyKeyTracker", () => {
     harness.cleanup();
   });
 
-  it("lets a new typed commit replace an expired canceled suggestion intent", () => {
+  it("lets a new typed commit replace an expired unconfirmed suggestion intent", () => {
     vi.useFakeTimers();
     const harness = createHarness({ baseline: {} });
-    pressSuggestion(harness.item);
+    clickSuggestion(harness.item);
     vi.advanceTimersByTime(5_001);
     harness.input.value = "project";
     harness.input.dispatchEvent(new KeyboardEvent("keydown", {
@@ -539,7 +598,7 @@ describe("RecentPropertyKeyTracker", () => {
         throw new Error("write failed");
       },
     });
-    pressSuggestion(harness.item);
+    clickSuggestion(harness.item);
 
     expect(() => harness.tracker.handleMetadataChanged(
       harness.file,

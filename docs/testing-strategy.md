@@ -25,6 +25,10 @@ Run `npm run check` before delivery. It performs, in order:
 
 The lint gate uses current Obsidian API typings while `manifest.json` remains the compatibility contract. Native DOM creation is retained only where the target `ownerDocument` is required for popout support. Every supported Obsidian version uses the imperative four-tab settings UI. Automated contracts require the public declarative definitions to remain empty and preserve the custom rule editors.
 
+`npm run test:settings-layout` measures native action rows and all three key-rule editors plus the rule-test field in a browser. The rule controls use the 12 actual translation dictionaries, LTR/RTL, 14/20px text, and 260/320/610/760px panels: 192 combinations. Assertions require readable explanation widths and inputs contained in their row, not a particular CSS declaration or absence of overflow alone. Resizing also preserves the rule draft and Tab order. Real-host acceptance separately checks the public settings rows against native Obsidian styles.
+
+CI also runs `npm run test:key-suggestion-groups` in Chromium. The browser fixture loads the production controller and stylesheet with a modeled native menu. Mouse clicks and touch taps on a rendered heading leave the selection unchanged, and a candidate accepts clicks and keyboard activation in both LTR and RTL.
+
 Settings pages that list existing property names or values may read Metadata Cache. When the shared cache is cold or invalidated, they may enumerate Markdown files and read their cached metadata. Tests separately verify the cold-cache scan budget, no additional scans or reads on cache hits, and no Vault traversal by the transient rule test.
 
 Tests are organized under `tests/core/`, `tests/features/`, `tests/obsidian/`, `tests/shared/`, `tests/app/`, and `tests/scripts/`. Automated regression coverage is grouped by area:

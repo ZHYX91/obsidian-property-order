@@ -20,7 +20,7 @@ function deferred() {
 
 describe("settings storage across plugin module replacement", () => {
   it("finishes an old in-flight write before a fresh module reads and saves", async () => {
-    const app = { workspace: { iterateAllLeaves: vi.fn() } };
+    const app = { workspace: { containerEl: document.createElement("div"), iterateAllLeaves: vi.fn() } };
     let stored: unknown = createDefaultSettings();
     const old = new (PropertyOrderPlugin as unknown as new () => PropertyOrderPlugin)();
     Object.assign(old, { app });
@@ -62,7 +62,7 @@ describe("settings storage across plugin module replacement", () => {
     const first = new (PropertyOrderPlugin as unknown as new () => PropertyOrderPlugin)();
     const second = new (PropertyOrderPlugin as unknown as new () => PropertyOrderPlugin)();
     for (const plugin of [first, second]) {
-      Object.assign(plugin, { app: { workspace: { iterateAllLeaves: vi.fn() } } });
+      Object.assign(plugin, { app: { workspace: { containerEl: document.createElement("div"), iterateAllLeaves: vi.fn() } } });
       cleanups.push(() => plugin.onunload());
     }
     vi.spyOn(first, "loadData").mockImplementation(async () => {

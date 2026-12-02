@@ -14,7 +14,7 @@ As funções são independentes. Property Order gerencia sugestões e valores de
 
 ### Plugins da comunidade (recomendado)
 
-No Obsidian, abra **Configurações → Plugins da comunidade → Selecionar**, busque **Property Order** e selecione **Instalar** e **Ativar**. Você também pode abrir a [página do plugin na comunidade](https://obsidian.md/plugins?id=property-order). Use as instruções do ZIP abaixo apenas se precisar fazer a instalação manual.
+No Obsidian, abra **Configurações → Plugins não oficiais → Procurar**, busque **Property Order** e selecione **Instalar** e **Ativar**. Você também pode abrir a [página do plugin na comunidade](https://obsidian.md/plugins?id=property-order). Use as instruções do ZIP abaixo apenas se precisar fazer a instalação manual.
 
 **Fixar um nome**
 

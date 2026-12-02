@@ -14,7 +14,7 @@ Quản lý gợi ý và giá trị danh sách trong bảng Thuộc tính của O
 
 ### Qua plugin cộng đồng (khuyến nghị)
 
-Trong Obsidian, mở **Cài đặt → Plugin cộng đồng → Duyệt**, tìm **Property Order**, rồi chọn **Cài đặt** và **Bật**. Bạn cũng có thể mở [trang Plugin cộng đồng](https://obsidian.md/plugins?id=property-order) của plugin. Chỉ dùng hướng dẫn ZIP bên dưới nếu cần cài đặt thủ công.
+Trong Obsidian, mở **Cài đặt → Phần mở rộng của bên thứ ba → Duyệt**, tìm **Property Order**, rồi chọn **Cài đặt** và **Kích hoạt**. Bạn cũng có thể mở [trang Plugin cộng đồng](https://obsidian.md/plugins?id=property-order) của plugin. Chỉ dùng hướng dẫn ZIP bên dưới nếu cần cài đặt thủ công.
 
 **Ghim thử một tên**
 

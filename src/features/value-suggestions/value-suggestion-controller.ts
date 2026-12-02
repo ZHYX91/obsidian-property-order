@@ -131,7 +131,7 @@ export class ValueSuggestionOrderController {
     this.initialized = true;
 
     try {
-      this.registerDocument(document);
+      this.registerDocument(this.plugin.app.workspace.containerEl.ownerDocument);
       this.plugin.app.workspace.iterateAllLeaves((leaf) => {
         this.registerDocument(leaf.view.containerEl.ownerDocument);
       });

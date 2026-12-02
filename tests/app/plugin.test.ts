@@ -20,6 +20,7 @@ function createPlugin(storedSettings: unknown): {
   const plugin = new (PropertyOrderPlugin as unknown as new () => PropertyOrderPlugin)();
   (plugin as unknown as { app: unknown }).app = {
     workspace: {
+      containerEl: document.createElement("div"),
       iterateAllLeaves: vi.fn(),
       offref: vi.fn(),
       on: vi.fn(() => ({})),
