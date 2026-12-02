@@ -24,6 +24,8 @@ YAML 写回回归使用 `tests/helpers/frontmatter-oracle.ts` 与独立的 `yaml
 
 Lint 使用当前 Obsidian API typings，兼容性仍以 `manifest.json` 为契约。只有在多窗口支持需要目标 `ownerDocument` 时才保留原生 DOM 创建。所有受支持 Obsidian 版本都使用 imperative 四页签设置界面。自动契约必须证明公开的 declarative definitions 保持为空，并保留自定义规则编辑器。
 
+CI 还在 Chromium 中运行 `npm run test:key-suggestion-groups`。夹具模拟原生菜单，加载生产控制器与样式，核对鼠标点击和触摸组标题时选中项保持不变，以及候选项在 LTR 和 RTL 下可通过点击和键盘提交。
+
 需要列出已有属性名或值的设置页可以读取 Metadata Cache；共享缓存尚未建立或已经失效时，可以枚举 Markdown 文件并读取其缓存元数据。测试分别核对冷缓存的扫描预算、缓存命中不增加扫描或读取，以及临时规则测试不遍历 Vault。
 
 测试按职责分布在 `tests/core/`、`tests/features/`、`tests/obsidian/`、`tests/shared/`、`tests/app/` 和 `tests/scripts/`。自动回归按领域覆盖：
