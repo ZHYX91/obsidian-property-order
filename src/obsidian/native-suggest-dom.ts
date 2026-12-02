@@ -24,7 +24,7 @@ const PROPERTY_KEY_SUGGESTION_SELECTOR =
 const PROPERTY_ORDER_CUSTOM_VALUE_POPUP_SELECTOR =
   ".property-order-custom-value-popup";
 
-export function findSuggestionContainers(root: ParentNode = document): HTMLElement[] {
+export function findSuggestionContainers(root: ParentNode): HTMLElement[] {
   const rootElement = asHtmlElement(root);
   const closestContainer = asHtmlElement(
     rootElement?.closest(SUGGESTION_CONTAINER_SELECTOR),

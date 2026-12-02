@@ -33,6 +33,7 @@ function createController(
       ...app.vault,
     },
     workspace: {
+      containerEl: document.createElement("div"),
       iterateAllLeaves: vi.fn(),
       offref: vi.fn(),
       on: vi.fn(() => ({})),
@@ -230,6 +231,7 @@ describe("KeySuggestionOrderController", () => {
             .mockReturnValueOnce(metadataRefs[2]),
         },
         workspace: {
+          containerEl: document.createElement("div"),
           iterateAllLeaves: vi.fn(),
           offref: workspaceOffref,
           on: vi
@@ -262,6 +264,7 @@ describe("KeySuggestionOrderController", () => {
       app: {
         metadataCache: { offref: vi.fn(), on: vi.fn(() => ({})) },
         workspace: {
+          containerEl: document.createElement("div"),
           iterateAllLeaves: vi.fn(),
           offref,
           on: vi.fn().mockReturnValueOnce(firstRef).mockReturnValueOnce(secondRef),
@@ -891,6 +894,7 @@ describe("KeySuggestionOrderController", () => {
     >();
     const app = {
       workspace: {
+        containerEl: document.createElement("div"),
         iterateAllLeaves: vi.fn(
           (callback: (leaf: { view: { containerEl: HTMLElement } }) => void) => {
             callback({ view: { containerEl: initialDocument.body } });
