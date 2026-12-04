@@ -5,9 +5,12 @@ corresponding release, source tag, comparison, or candidate pull request.
 
 ## [Unreleased]
 
+## [0.12.7]
+
 - Keep history and selection-count actions readable beside long settings explanations, moving the action below the text when the panel is narrow. Give key-rule explanations their own row and let the fields wrap below them.
 - Speed up reordering long inline and block YAML lists in Preserve format.
-- Record native property-name and value suggestions after a click or keyboard selection is confirmed. Pressing a suggestion and releasing elsewhere leaves suggestion history intact.
+- Record native property-name and value suggestions after a click or keyboard selection is confirmed. Pressing a suggestion and releasing elsewhere leaves suggestion history intact. Handle a keyboard-selected key once when activation also generates a click.
+- Keep property suggestions and list dragging attached to the correct Obsidian window when notes are open in pop-out windows.
 
 ## [0.12.6]
 
@@ -441,7 +444,8 @@ corresponding release, source tag, comparison, or candidate pull request.
 
 - Established the initial Property Order release baseline.
 
-[Unreleased]: https://github.com/ZHYX91/obsidian-property-order/compare/0.12.6...HEAD
+[Unreleased]: https://github.com/ZHYX91/obsidian-property-order/compare/0.12.7...HEAD
+[0.12.7]: https://github.com/ZHYX91/obsidian-property-order/compare/0.12.6...0.12.7
 [0.12.6]: https://github.com/ZHYX91/obsidian-property-order/compare/0.12.5...0.12.6
 [0.12.5]: https://github.com/ZHYX91/obsidian-property-order/compare/0.12.4...0.12.5
 [0.12.4]: https://github.com/ZHYX91/obsidian-property-order/compare/0.12.3...0.12.4
