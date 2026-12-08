@@ -59,6 +59,7 @@ export function getCachedFrontmatterStorageKinds(
 function scanPropertyKeyUsage(app: App): UsageSnapshot<PropertyKeyUsage> {
   const files: FileValues = new Map();
   const usageByKey = new Map<string, PropertyKeyUsage>();
+  const normalizedKeys = new Map<string, string>();
   let incomplete = false;
   for (const file of app.vault.getMarkdownFiles()) {
     const cache = app.metadataCache.getFileCache(file);
@@ -68,7 +69,11 @@ function scanPropertyKeyUsage(app: App): UsageSnapshot<PropertyKeyUsage> {
     if (keys.length) files.set(fileIdentity(file), keys);
     const seen = new Set<string>();
     for (const key of keys) {
-      const identity = normalizePropertyKeyIdentity(key);
+      let identity = normalizedKeys.get(key);
+      if (identity === undefined) {
+        identity = normalizePropertyKeyIdentity(key);
+        normalizedKeys.set(key, identity);
+      }
       if (seen.has(identity)) continue;
       seen.add(identity);
       const usage = usageByKey.get(identity);
