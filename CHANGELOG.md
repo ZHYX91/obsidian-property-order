@@ -5,6 +5,8 @@ corresponding release, source tag, comparison, or candidate pull request.
 
 ## [Unreleased]
 
+- Reduce repeated property-name normalization when scanning note counts in large vaults.
+
 ## [0.12.7]
 
 - Keep history and selection-count actions readable beside long settings explanations, moving the action below the text when the panel is narrow. Give key-rule explanations their own row and let the fields wrap below them.
